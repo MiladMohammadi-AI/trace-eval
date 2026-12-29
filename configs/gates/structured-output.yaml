@@ -1,0 +1,13 @@
+name: structured-output
+version: 1.0.0
+description: For agents that must return JSON and choose tools correctly.
+minimum_cases: 8
+on_insufficient: fail
+criteria:
+  - {metric: task_success_rate, type: min, value: 0.90}
+  - {metric: task_success_rate, type: max_regression, value: 0.05}
+  - {metric: tool_selection_accuracy, type: min, value: 0.95}
+  - {metric: structured_output_validity, type: min, value: 1.0}
+  - {metric: error_rate, type: max, value: 0.02}
+  - {metric: estimated_cost_usd, type: max, value: 0}
+  - {metric: latency_p95_ms, type: max_regression, value: 0.50, required: false}
