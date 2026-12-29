@@ -52,3 +52,16 @@ Other programs on the computer use the same GPU and model server. One held-out j
 ran into the 300 second limit. A timeout contains no verdict, so calls that failed this way are
 repeated with `retry_timeouts.py` and a longer limit. Prompt, model, seed and rubric stay the
 same. Answers and valid judgements are never repeated.
+
+## Amendment 2, after the held-out results, before experiment A or B results or any human label was read
+
+Nothing above changes: same prompts, judge, evaluators, experiments and approaches. These analyses are added.
+
+- **Splits:** development, calibration and held-out results are shown separately. The pooled development and calibration table stays, marked as exploratory.
+- **Tone or rules:** experiment A has three prompts. *Grounded* against *friendly with rules* shows the effect of tone while the rules are kept. *Friendly with rules* against *friendly* shows the effect of removing the rules while the tone is kept. The unit is the question (cited with both seeds or not), tested with exact McNemar. There is no neutral prompt without rules, so an interaction of the two cannot be measured. All four rules were removed together, so the effect belongs to the block and not to the citation line alone.
+- **False citation claims:** uncited answers whose explanation says that the answer cites a source. The search pattern missed "with the source ID", which was found by reading all 30 explanations. The pattern was corrected after the held-out results were known, so this count is descriptive.
+- **Reasons for rejection:** for each rejected violation, which criteria were scored below 3.
+- **Value of a hybrid beyond rules:** only answers that the rules accept and the hybrid rejects can show it. They are listed and compared with the fact check, and with human labels where they exist.
+- **Human labels (24 calibration answers, one reviewer):** the main measure is agreement and Cohen's kappa between "Would you accept it?" and the judge's verdict. "Fail" is the positive class for precision and recall. Secondary: the same for each approach, "follows the rules" against the deterministic rules, and "content is correct" against the fact check. The 24 answers come from 12 questions, so intervals resample questions. Undefined values are reported as undefined.
+- **Reviewer bias:** the reviewer knew the aggregate judge results before labelling (see `docs/human-annotation.md`). One informed reviewer is not a human consensus.
+- Exported labels are never edited or overwritten.
