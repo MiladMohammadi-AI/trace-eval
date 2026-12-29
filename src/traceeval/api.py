@@ -112,8 +112,15 @@ class LabelRequest(BaseModel):
     item_id: str = Field(max_length=200)
     reviewer: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]{1,39}$")
     score: int = Field(ge=1, le=5)
+    content_correct: bool
+    follows_rules: bool
     passed: bool
     justification: str = Field(min_length=5, max_length=1000)
+
+
+class FinishRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reviewer: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]{1,39}$")
 
 
 class Service:
@@ -170,8 +177,18 @@ class Service:
             summary["agent"] = {k: v for k, v in body["agent"].items() if k != "config"}
             summary["model"] = body["agent"]["config"]["model"]["id"]
             summary["has_judge"] = body.get("judge") is not None
+            if self.judge_withheld(body):
+                summary["metrics"] = {k: v for k, v in body["metrics"].items() if not k.startswith("judge_")}
             summaries.append(summary)
         return sorted(summaries, key=lambda r: r["created_at"], reverse=True)
+
+    def finished_reviewers(self) -> set[str]:
+        return {d["reviewer"] for d in self.store.documents("review_complete")}
+
+    def judge_withheld(self, body: dict[str, Any]) -> bool:
+        """Judge results on answers offered for labelling stay hidden until a reviewer has finished."""
+        labelling = body["dataset"]["split"] == "calibration" and body["execution_kind"] == "llm"
+        return labelling and not self.finished_reviewers()
 
     def calibration_items(self) -> list[dict[str, Any]]:
         """Real LLM answers from calibration runs. Fixture output is never offered for labelling."""
@@ -487,6 +504,11 @@ def _run_routes(service: Service) -> APIRouter:
         body = record.model_dump(mode="json")
         for item, case in zip(body["cases"], record.cases, strict=True):
             item["success"], item["score"] = case.success, case.score
+        body["judge_withheld"] = any(c["judge"] for c in body["cases"]) and service.judge_withheld(body)
+        if body["judge_withheld"]:
+            body["metrics"] = {k: v for k, v in body["metrics"].items() if not k.startswith("judge_")}
+            for item in body["cases"]:
+                item["judge"] = None
         return body
 
     @router.post("/runs", status_code=202)
@@ -585,30 +607,45 @@ def _human_routes(service: Service) -> APIRouter:
 
     @router.get("/annotation/items")
     def items(reviewer: Annotated[str, Query(max_length=40)] = "") -> dict[str, Any]:
-        """Items to label. The judge's result is revealed only after the reviewer has decided."""
+        """Items to label. The judge's results are sent only after the reviewer has finished every answer."""
         judge = service.judge_config()
         labels = store.labels()
         mine = {x["item_id"]: x for x in labels if reviewer and x["reviewer"] == reviewer}
         out = []
+        finished = reviewer in service.finished_reviewers()
         for item in service.calibration_items():
             label = mine.get(item["item_id"])
             public = {k: v for k, v in item.items() if k not in {"judge", "item_id"}}
-            verdict = item["judge"] if label else None
+            verdict = item["judge"] if finished else None
             out.append({**public, "item_id": item["item_id"], "label": label, "judge": verdict})
         rubric = {
             "version": judge.rubric_version,
             "scale": judge.scale,
             "criteria": [c.model_dump() for c in judge.criteria],
         }
-        return {"rubric": rubric, "items": out, "labelled": len(mine)}
+        labelled = sum(i["label"] is not None for i in out)
+        return {"rubric": rubric, "items": out, "labelled": labelled, "finished": finished}
 
     @router.post("/annotation/labels", status_code=201)
     def label(request: LabelRequest) -> dict[str, str]:
         if request.item_id not in {i["item_id"] for i in service.calibration_items()}:
             raise HTTPException(404, "item not found")
+        if request.reviewer in service.finished_reviewers():
+            raise HTTPException(409, "this review is finished, so its labels can no longer change")
         version = service.judge_config().rubric_version
         store.put_label({**request.model_dump(), "rubric_version": version, "source": "dashboard"})
         return {"status": "saved"}
+
+    @router.post("/annotation/finish")
+    def finish(request: FinishRequest) -> dict[str, str]:
+        """Lock a reviewer's labels, then allow the judge's results to be shown."""
+        done = {x["item_id"] for x in store.labels() if x["reviewer"] == request.reviewer}
+        missing = len({i["item_id"] for i in service.calibration_items()} - done)
+        if missing or not done:
+            raise HTTPException(409, f"{missing} answers are not labelled yet")
+        finished_at = datetime.now(UTC).isoformat(timespec="seconds")
+        store.put("review_complete", request.reviewer, {"reviewer": request.reviewer, "finished_at": finished_at})
+        return {"status": "finished"}
 
     @router.get("/annotation/export")
     def export() -> dict[str, Any]:
@@ -617,7 +654,11 @@ def _human_routes(service: Service) -> APIRouter:
     @router.get("/calibration")
     def calibration() -> dict[str, Any]:
         judge = service.judge_config()
-        report = calibration_report(service.calibration_items(), store.labels())
+        labels, finished = store.labels(), service.finished_reviewers()
+        report = calibration_report(service.calibration_items(), [x for x in labels if x["reviewer"] in finished])
+        waiting = {x["reviewer"] for x in labels} - finished
+        if waiting:
+            report["limitations"].append("A review is in progress. Its labels count once every answer is labelled.")
         config = {
             "name": judge.name,
             "version": judge.version,

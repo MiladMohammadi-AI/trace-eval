@@ -12,6 +12,7 @@ export default function RunDetail() {
   const cases = data.cases.filter((c) => !failedOnly || !c.success);
   return (
     <Page title={`${data.agent.name} ${data.agent.version}`} intro={`${data.agent.description} ${data.dataset.suite}, ${data.dataset.split} split, ${date(data.created_at)}.`}>
+      {data.judge_withheld && <Panel><Status tone="warn">The LLM judge's results are hidden until a reviewer has finished labelling these answers.</Status></Panel>}
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Panel title="Metrics" pad={false}><table className="tbl"><tbody>{Object.entries(data.metrics).filter(([, m]) => m.samples || m.missing).map(([k, m]) => <tr key={k}><td>{label(k)}</td><td className="num">{metric(m)}</td><td className="num text-muted">{m.samples} samples{m.missing > 0 && `, ${m.missing} missing`}</td></tr>)}</tbody></table></Panel>
         <Panel title="Versions" pad={false}><table className="tbl"><tbody>

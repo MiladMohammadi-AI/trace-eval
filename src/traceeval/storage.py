@@ -42,7 +42,7 @@ CREATE INDEX IF NOT EXISTS idx_documents_created ON documents(kind, created_at D
 CREATE TABLE IF NOT EXISTS labels (
   item_id TEXT NOT NULL, reviewer TEXT NOT NULL, score INTEGER NOT NULL, passed INTEGER NOT NULL,
   justification TEXT NOT NULL, rubric_version TEXT NOT NULL, source TEXT NOT NULL,
-  created_at REAL NOT NULL, updated_at REAL NOT NULL,
+  created_at REAL NOT NULL, updated_at REAL NOT NULL, content_correct INTEGER, follows_rules INTEGER,
   PRIMARY KEY (item_id, reviewer)
 );
 CREATE TABLE IF NOT EXISTS ingestion (
@@ -71,6 +71,9 @@ class Store:
         if found > SCHEMA_VERSION:
             raise RuntimeError(f"database schema {found} is newer than this version supports")
         self._db.executescript(_SCHEMA)
+        columns = {row["name"] for row in self._db.execute("PRAGMA table_info(labels)")}
+        for column in {"content_correct", "follows_rules"} - columns:
+            self._db.execute(f"ALTER TABLE labels ADD COLUMN {column} INTEGER")
         self._db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
     def close(self) -> None:
@@ -298,9 +301,12 @@ class Store:
         now = time.time()
         with self._transaction() as db:
             db.execute(
-                "INSERT INTO labels VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(item_id, reviewer) DO UPDATE SET"
+                "INSERT INTO labels (item_id, reviewer, score, passed, justification, rubric_version, source,"
+                " created_at, updated_at, content_correct, follows_rules) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(item_id, reviewer) DO UPDATE SET"
                 " score=excluded.score, passed=excluded.passed, justification=excluded.justification,"
-                " rubric_version=excluded.rubric_version, source=excluded.source, updated_at=excluded.updated_at",
+                " rubric_version=excluded.rubric_version, source=excluded.source, updated_at=excluded.updated_at,"
+                " content_correct=excluded.content_correct, follows_rules=excluded.follows_rules",
                 (
                     label["item_id"],
                     label["reviewer"],
@@ -311,11 +317,15 @@ class Store:
                     label["source"],
                     now,
                     now,
+                    label["content_correct"],
+                    label["follows_rules"],
                 ),
             )
 
     def labels(self) -> list[dict[str, Any]]:
-        return [{**r, "passed": bool(r["passed"])} for r in self._query("SELECT * FROM labels ORDER BY created_at")]
+        flags = ("passed", "content_correct", "follows_rules")
+        rows = self._query("SELECT * FROM labels ORDER BY created_at")
+        return [{**r, **{k: None if r[k] is None else bool(r[k]) for k in flags}} for r in rows]
 
 
 def _span_row(row: sqlite3.Row) -> dict[str, Any]:

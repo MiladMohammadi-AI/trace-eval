@@ -42,20 +42,28 @@ describe("pages", () => {
     expect(await screen.findByText(/agreement is not measured/)).toBeInTheDocument();
     expect(screen.queryByText("Cohen's kappa")).not.toBeInTheDocument();
   });
-  it("hides the judge until a label exists", async () => {
+  it("hides the judge until the review is finished", async () => {
     localStorage.setItem("traceeval-reviewer", "MM");
-    respond({ "/annotation/items": { rubric, labelled: 0, items: [item] } });
+    respond({ "/annotation/items": { rubric, labelled: 0, finished: false, items: [item] } });
     open("/annotate");
     expect(await screen.findByText("Answer text")).toBeInTheDocument();
     expect(screen.queryByText("LLM judge")).not.toBeInTheDocument();
   });
+  it("offers to finish only when every answer is labelled", async () => {
+    localStorage.setItem("traceeval-reviewer", "MM");
+    const label = { score: 4, passed: true, content_correct: true, follows_rules: false, justification: "Fine" };
+    respond({ "/annotation/items": { rubric, labelled: 1, finished: false, items: [{ ...item, label }] } });
+    open("/annotate");
+    expect(await screen.findByRole("button", { name: "Finish and show the judge" })).toBeInTheDocument();
+    expect(screen.queryByText("LLM judge")).not.toBeInTheDocument();
+  });
   it("requires a score before saving a label", async () => {
     localStorage.setItem("traceeval-reviewer", "MM");
-    respond({ "/annotation/items": { rubric, labelled: 0, items: [item] } });
+    respond({ "/annotation/items": { rubric, labelled: 0, finished: false, items: [item] } });
     open("/annotate");
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "A good reason" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save label" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Choose a score");
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Answer all four questions");
     expect(vi.mocked(fetch).mock.calls.every(([, o]) => (o as RequestInit)?.method !== "POST")).toBe(true);
   });
   it("shows a failed gate with its reason", async () => {

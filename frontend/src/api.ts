@@ -14,7 +14,7 @@ export type CaseResult = {
   case_id: string; repeat: number; input: string; tags: string[]; success: boolean; score: number; evaluations: Check[]; judge: JudgeRecord | null;
   result: { output: string; error: string | null; latency_ms: number; trace_id: string | null; tool_calls: { name: string; status: string; attempts: number }[]; documents: string[] };
 };
-export type Run = Omit<RunSummary, "model" | "has_judge"> & { cases: CaseResult[]; agent: RunSummary["agent"] & { config: { model: { id: string } } } };
+export type Run = Omit<RunSummary, "model" | "has_judge"> & { cases: CaseResult[]; judge_withheld: boolean; agent: RunSummary["agent"] & { config: { model: { id: string } } } };
 export type TraceSummary = {
   trace_id: string; root_name: string | null; service: string; agent: string | null; agent_version: string | null; model: string | null; run_id: string | null; case_id: string | null;
   start_ns: number; duration_ms: number; status: string; span_count: number; error_count: number; model_calls: number; tool_calls: number; input_tokens: number | null; output_tokens: number | null;

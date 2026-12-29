@@ -26,12 +26,14 @@ def label_answer(page: Page) -> None:
     page.locator("input:not([type=radio])").first.fill("smoke-test")
     page.get_by_role("button").filter(has_text="tart").first.click()
     page.wait_for_selector("text=Your judgement")
-    assert "phi4" not in page.inner_text("main"), "the judge must stay hidden before labelling"
+    page.get_by_label("Yes").nth(0).check()
+    page.get_by_label("Yes").nth(1).check()
     page.get_by_label("5. Meets it fully").check()
-    page.get_by_label("Pass", exact=True).check()
+    page.get_by_label("Accept", exact=True).check()
     page.locator("textarea").fill("Smoke test input.")
-    page.get_by_role("button", name="Save label").click()
+    page.get_by_role("button", name="Save and continue").click()
     page.wait_for_selector("text=1 labelled")
+    assert page.get_by_text("LLM judge").count() == 0, "the judge must stay hidden until the review is finished"
 
 
 def start_run(page: Page) -> None:

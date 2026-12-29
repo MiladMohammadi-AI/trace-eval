@@ -109,22 +109,44 @@ def labelled(app, client, runs):
     return client
 
 
-def test_annotation_is_blind_until_labelled(labelled):
+def test_annotation_is_blind_until_the_review_is_finished(labelled):
+    run_id = next(
+        r["run_id"] for r in labelled.get("/api/runs").json()["items"] if r["dataset"]["split"] == "calibration"
+    )
     before = labelled.get("/api/annotation/items", params={"reviewer": "MM"}).json()
     assert len(before["items"]) == 12 and all(i["judge"] is None for i in before["items"])
     item = before["items"][0]["item_id"]
     label = {"item_id": item, "reviewer": "MM", "score": 2, "passed": False, "justification": "Misses a part."}
+    label |= {"content_correct": True, "follows_rules": False}
     assert labelled.post("/api/annotation/labels", json={**label, "score": 9}).status_code == 422
     assert labelled.post("/api/annotation/labels", json={**label, "item_id": "x"}).status_code == 404
     assert labelled.post("/api/annotation/labels", json=label).status_code == 201
-    after = labelled.get("/api/annotation/items", params={"reviewer": "MM"}).json()
-    assert sum(i["judge"] is not None for i in after["items"]) == 1
+    finish = {"reviewer": "MM"}
+    assert labelled.post("/api/annotation/finish", json=finish).status_code == 409
+
+    def visible() -> list[object]:
+        """Everything the API shows about the judge while a review is open."""
+        run = labelled.get(f"/api/runs/{run_id}").json()
+        listed = next(r for r in labelled.get("/api/runs").json()["items"] if r["run_id"] == run_id)
+        items = labelled.get("/api/annotation/items", params={"reviewer": "MM"}).json()["items"]
+        found = [x["judge"] for x in (*items, *run["cases"]) if x["judge"]]
+        return found + [k for k in (*run["metrics"], *listed["metrics"]) if k.startswith("judge")]
+
+    assert visible() == []
+    assert labelled.get("/api/calibration").json()["labelled_items"] == 0
+    for other in before["items"][1:]:
+        assert labelled.post("/api/annotation/labels", json={**label, "item_id": other["item_id"]}).status_code == 201
+    assert visible() == []
+    assert labelled.post("/api/annotation/finish", json=finish).status_code == 200
+    assert len(visible()) >= 24
+    assert labelled.post("/api/annotation/labels", json={**label, "score": 5}).status_code == 409
     other = labelled.get("/api/annotation/items", params={"reviewer": "Other"}).json()
     assert all(i["judge"] is None and i["label"] is None for i in other["items"])
     report = labelled.get("/api/calibration").json()
-    assert report["labelled_items"] == 1 and len(report["disagreements"]) == 1
+    assert report["labelled_items"] == 12 and len(report["disagreements"]) == 12
     exported = labelled.get("/api/annotation/export").json()["labels"][0]
     assert exported["source"] == "dashboard" and exported["reviewer"] == "MM"
+    assert exported["content_correct"] is True and exported["follows_rules"] is False
 
 
 def test_fixture_output_is_never_offered_for_labelling(client, app, runs):
