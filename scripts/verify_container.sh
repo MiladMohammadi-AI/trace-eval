@@ -9,7 +9,8 @@ export COMPOSE_PROJECT_NAME=traceeval-verify
 
 api=http://127.0.0.1:8321
 compose() { docker compose --profile collector "$@"; }
-pass() { echo "PASS $1"; }
+# On GitHub, each result also becomes a public note on the run page.
+pass() { echo "PASS $1"; [ -z "${GITHUB_ACTIONS:-}" ] || echo "::notice title=Container check::PASS $1"; }
 fail() { echo "FAIL $1"; compose logs --tail 60; exit 1; }
 trace_total() { curl --fail --silent "$api/api/traces?limit=1" | python -c "import json, sys; print(json.load(sys.stdin)['total'])"; }
 

@@ -18,7 +18,7 @@ This project follows [Semantic Versioning](https://semver.org) and
 - Blind human annotation: the judge stays hidden until a review is finished, and finished labels are locked.
 - Judge agreement metrics, and a label export that records whether AI helped, replaces names and never overwrites labels.
 - Analysis of why the LLM judge accepted rule violations, with a protocol and raw data.
-- Container verification in GitHub Actions (not run yet).
+- Container verification in GitHub Actions.
 - Paired regression detection with bootstrap intervals and six outcomes.
 - Quality gates with documented exit codes, and GitHub Actions examples.
 - Dashboard, CLI, HTTP API, Docker setup and documentation site.

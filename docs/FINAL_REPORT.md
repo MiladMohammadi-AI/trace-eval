@@ -2,8 +2,8 @@
 
 TraceEval 1.0.0 release candidate 1, 29 December 2026. Maintainer: Milad Mohammadi.
 
-**Status:** release candidate, not published. Twenty-four of 26 acceptance criteria pass. Independent
-human agreement is not measured, and the container has not been verified yet (both NOT VERIFIED).
+**Status:** release candidate. The source code is public. No version has been tagged or released. Twenty-five of 26
+acceptance criteria pass. Independent human agreement is not measured (NOT VERIFIED).
 
 ## Acceptance criteria
 
@@ -32,8 +32,8 @@ human agreement is not measured, and the container has not been verified yet (bo
 | G3 | Missing evidence does not pass | PASS | `test_gate_missing_evidence_never_passes` | – |
 | L1 | Real local LLM evaluated | PASS | `results/llm/*.json` | – |
 | U1 | Dashboard uses live data | PASS | `scripts/smoke_test.py`: 12 of 12 steps | – |
-| Q1 | Lint, types and tests pass | PASS | 147 Python and 12 frontend tests, run locally | Confirm on GitHub |
-| K1 | `docker compose up --build` works | **NOT VERIFIED** | The files parse. `.github/workflows/docker.yml` and `scripts/verify_container.sh` are ready and pass actionlint and shellcheck. | Let GitHub run the workflow after the push |
+| Q1 | Lint, types and tests pass | PASS | 147 Python and 12 frontend tests. [CI](https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/ci.yml) passes on Linux and Windows | – |
+| K1 | `docker compose up --build` works | PASS | [Container verification](https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/docker.yml) on GitHub, Linux | Try Docker Desktop |
 | S1 | No secrets, audit reviewed | PASS | Pattern scan found only test strings. One accepted advisory, see section 35. | Watch for a Pillow fix |
 
 ## 1. Executive summary
@@ -73,7 +73,7 @@ are span events. The conventions can still change.
 ## 7. Trace collection
 
 OTLP over HTTP as protobuf or JSON, checks for each span, handling of repeated and late
-spans, search, export and deletion. gRPC needs a Collector, and that configuration has not been run.
+spans, search, export and deletion. gRPC needs a Collector. CI checks the Collector with OTLP over HTTP only.
 
 ## 8. Golden dataset
 
@@ -187,6 +187,9 @@ $0 in provider charges. Electricity and hardware are not included.
 
 147 Python tests, 12 frontend tests and 12 browser steps passed. Ruff and strict mypy reported no problems.
 
+The first CI run on GitHub failed: one test needed matplotlib, which CI does not install. The tested code was moved to a
+file without that dependency, and the next run passed.
+
 ## 23. Coverage
 
 93% of Python code, lines and branches combined. Frontend coverage was not measured.
@@ -211,8 +214,17 @@ Eleven commands with documented exit codes. See [CLI](cli.md).
 
 ## 28. Docker
 
-**Not verified.** The image has never been built. A GitHub workflow is prepared that checks health, dashboard,
-non-root user, ingestion, a failing gate, stored data after a restart, and the Collector.
+**Verified on GitHub's Linux machines** by the [Container verification](https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/docker.yml) workflow:
+
+1. The image builds, and the container starts and reports healthy.
+2. The dashboard is served.
+3. The process does not run as root.
+4. A trace sent from the host is stored.
+5. The gate rejects the regressed agent inside the container (exit code 1).
+6. Data survives a restart.
+7. A trace arrives through the OpenTelemetry Collector.
+
+Docker Desktop on Windows or macOS was not tested.
 
 ## 29. Privacy and security
 
@@ -250,8 +262,8 @@ Drafts exist outside the repository. They are not published.
 
 ## 36. Not verified
 
-Docker, GitHub Actions, the Collector configuration, hosted model providers, Python 3.13,
-Linux and macOS.
+Independent human agreement, Docker Desktop, OTLP over gRPC, the Jaeger interface, hosted model providers,
+Python 3.13 and macOS.
 
 ## 37. Evaluation limits
 
@@ -266,12 +278,13 @@ tag, release or documentation site has been published.
 
 ## 39. Release readiness
 
-Suitable as a public release candidate after review. **Not production-ready** as a shared
-service. Do not tag 1.0.0 before CI has passed on GitHub and the container has started once.
+Suitable as a public release candidate. CI, quality gates and container verification pass on GitHub.
+**Not production-ready** as a shared service. Tagging 1.0.0, the documentation site and any announcement wait for
+the maintainer's approval.
 
 ## 40. Recommended next steps
 
-1. Push, check CI and the container workflow, then require the gate in branch protection.
+1. Require the checks in branch protection. Until then, a failed gate does not block a merge.
 2. Ask independent people to label the 24 answers without AI help.
 3. Try a stronger judge as a new version and collect new labels.
 4. Add real, anonymised failures to a new dataset version.

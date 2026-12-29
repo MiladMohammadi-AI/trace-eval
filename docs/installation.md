@@ -37,9 +37,8 @@ docker compose --profile collector up --build
 ```
 
 !!! note
-    The container setup has not been run on the maintainer's machine, which has
-    no Docker. The *Container verification* workflow builds it on GitHub and runs
-    `scripts/verify_container.sh`, which you can also run yourself. The workflow has not run yet.
+    The [Container verification](https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/docker.yml) workflow builds the image on
+    Linux and runs `scripts/verify_container.sh`, which you can also run yourself. Docker Desktop has not been tested.
 
 ## Settings
 

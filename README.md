@@ -1,6 +1,9 @@
 <p align="center"><img src="assets/marketing/github-banner.png" alt="TraceEval: Observability and Continuous Evaluation for AI Agents" width="100%"></p>
 
 <p align="center">
+<a href="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/agent-quality.yml"><img alt="Agent quality gate" src="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/agent-quality.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/docker.yml"><img alt="Container verification" src="https://github.com/MiladMohammadi-AI/trace-eval/actions/workflows/docker.yml/badge.svg?branch=main"></a>
 <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-0891b2">
 <img alt="OpenTelemetry OTLP over HTTP" src="https://img.shields.io/badge/OpenTelemetry-OTLP%2FHTTP-7c3aed">
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-059669"></a>
@@ -223,7 +226,7 @@ server listens on your machine only, and any other address requires a token.
 - LLM results come from one 4B model, 12 cases per split and one run per case.
 - No independent human labels exist. The 24 published labels were made by one person with some AI help.
 - One shared token, no user roles, one SQLite file. It suits one person or a small team.
-- The Docker setup and the GitHub workflows have not been run yet.
+- The container is tested on GitHub's Linux machines only. macOS has not been tested.
 
 [Full list](docs/limitations.md)
 

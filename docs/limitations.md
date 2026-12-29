@@ -18,7 +18,7 @@
 - SQLite allows one writer, and one evaluation runs at a time.
 - Runs are kept until you delete the database. Retention applies to traces only.
 - Hosted models use one OpenAI-compatible client, tested only against simulated responses.
-- The Docker files have never been run. The maintainer had no Docker, and the CI job that builds the image has not run yet.
+- The container has only been tested on GitHub's Linux machines, not on Docker Desktop. macOS has not been tested.
 
 ## Measurement
 
