@@ -36,7 +36,7 @@ export default function App() {
   }, []);
   if (locked) return <Unlock />;
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
       <aside className="border-line bg-panel/60 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <NavLink to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Logo />TraceEval</NavLink>
