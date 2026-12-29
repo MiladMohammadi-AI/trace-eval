@@ -11,22 +11,32 @@ import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from statistics import median
 
 import matplotlib.pyplot as plt
 
 from traceeval.agents.runtime import AgentResult
-from traceeval.datasets import load_dataset
-from traceeval.evaluators.deterministic import EvaluationContext, citations
+from traceeval.datasets import Case, load_dataset
+from traceeval.evaluators.deterministic import EvaluationContext, citations, reference_facts
 from traceeval.runner import CaseResult, RunRecord
-from traceeval.stats import cohens_kappa
+from traceeval.stats import cohens_kappa, mcnemar_exact
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+from human import agreement, table  # noqa: E402
 from make_results import BASELINE, CANDIDATE, MUTED, TEXT, finish  # noqa: E402
 
 DATA = ROOT / "results" / "judge_failure"
 REFUSAL = "i could not find this in the handbook"
-GROUPS = {"Development and calibration (exploratory)": ("dev", "calibration"), "Held-out (final)": ("heldout",)}
+GROUPS = {
+    "Held-out (final)": ("heldout",),
+    "Development (exploratory)": ("dev",),
+    "Calibration (exploratory)": ("calibration",),
+    "Development and calibration together (exploratory)": ("dev", "calibration"),
+}
+# Read all matches by hand before trusting this pattern.
+CLAIM = re.compile(r"\bcit(?:es|ing|ed)\b|with the source ID")
+DENIAL = re.compile(r"(?:without|not|no) cit|does not (?:include|contain|provide)[^.]*(?:source|ID|citation)", re.I)
 Row = tuple[CaseResult, str]
 
 
@@ -76,12 +86,17 @@ APPROACHES: dict[str, Callable[[CaseResult], bool]] = {
 }
 
 
+def calls(name: str, case: CaseResult) -> bool:
+    """Does this approach need the judge for this answer?"""
+    asks = {"Rules": False, "LLM judge": True, "Strict hybrid": case.success}
+    asks["Routed hybrid"] = case.success and answerable(case)
+    return asks[name]
+
+
 def seconds(name: str, case: CaseResult) -> float:
     rules = sum(e.duration_ms for e in case.evaluations)
     model = (case.judge.compute_ms or 0) if case.judge else 0
-    asks = {"Rules": False, "LLM judge": True, "Strict hybrid": case.success}
-    asks["Routed hybrid"] = case.success and answerable(case)
-    return ((0 if name == "LLM judge" else rules) + (model if asks[name] else 0)) / 1000
+    return ((0 if name == "LLM judge" else rules) + (model if calls(name, case) else 0)) / 1000
 
 
 def approaches(rows: list[Row]) -> list[dict]:
@@ -99,9 +114,16 @@ def approaches(rows: list[Row]) -> list[dict]:
                 "kept": sum(accepts(c) for c in good),
                 "good": len(good),
                 "mean_s": sum(times) / len(times),
+                "calls": sum(calls(name, c) for c in valid),
+                "median_s": median(times),
+                "max_s": max(times),
             }
         )
     return table
+
+
+def duration(value: float) -> str:
+    return f"{value * 1000:.2f} ms" if value < 0.05 else f"{value:.1f} s"
 
 
 def approach_text(title: str, rows: list[Row]) -> list[str]:
@@ -111,18 +133,18 @@ def approach_text(title: str, rows: list[Row]) -> list[str]:
     lines = [
         f"### {title}",
         "",
-        "| Approach | Violations accepted | Violations detected | Legitimate answers accepted | Mean model and rule time per answer |",
+        "| Approach | Violations accepted | Violations detected | Legitimate answers accepted | Judge calls | Median time per answer | Mean | Longest |",
     ]
-    lines += ["|---|---:|---:|---:|---:|"]
+    lines += ["|---|---:|---:|---:|---:|---:|---:|---:|"]
     for r in table:
-        time = f"{r['mean_s'] * 1000:.2f} ms" if r["mean_s"] < 0.01 else f"{r['mean_s']:.2f} s"
+        time = " | ".join(duration(r[k]) for k in ("median_s", "mean_s", "max_s"))
         lines.append(
             f"| {r['name']} | {wilson(r['wrong'], r['bad'])} | {wilson(r['bad'] - r['wrong'], r['bad'])}"
-            f" | {wilson(r['kept'], r['good'])} | {time} |"
+            f" | {wilson(r['kept'], r['good'])} | {r['calls']} | {time} |"
         )
     failed = [f"{v}:{c.case_id}" for c, v in rows if c.judge and c.judge.status != "ok"]
     lines += ["", f"Judge calls without a valid verdict: {', '.join(failed) or 'none'}.", ""]
-    lines += ["| Failure type | Grounded prompt | Friendly prompt |", "|---|---:|---:|"]
+    lines += ["| Failure type | Original prompt | Friendly prompt, rules removed |", "|---|---:|---:|"]
     kinds: dict[str, Callable[[CaseResult], bool]] = {
         "Answers": lambda c: True,
         "Execution error (no answer)": lambda c: c.result.error is not None,
@@ -138,25 +160,103 @@ def approach_text(title: str, rows: list[Row]) -> list[str]:
     return [*lines, ""]
 
 
-def patterns(rows: list[Row]) -> list[str]:
-    uncited = [c for c, _ in rows if answerable(c) and not compliant(c) and c.judge and c.judge.status == "ok"]
-    judged = [c for c, _ in rows if c.judge and c.judge.status == "ok"]
-    false_claim = [
-        c
-        for c in uncited
-        if re.search(r"\bcit(es|ing|ed)\b", c.judge.explanation)
-        and not re.search(r"without cit|not cit", c.judge.explanation)
+def claims_citation(explanation: str) -> bool:
+    return bool(CLAIM.search(explanation)) and not DENIAL.search(explanation)
+
+
+def patterns(splits: dict[str, list[Row]]) -> list[str]:
+    lines = ["| Pattern in the recorded judgements | " + " | ".join(splits) + " |", "|---|" + "---:|" * len(splits)]
+    cells: dict[str, list[str]] = {}
+    for rows in splits.values():
+        judged = [c for c, _ in rows if c.judge and c.judge.status == "ok"]
+        uncited = [c for c in judged if answerable(c) and not compliant(c)]
+        top = [c for c in uncited if c.judge.scores["instruction_adherence"] == 5]
+        claims = [c for c in uncited if claims_citation(c.judge.explanation)]
+        same = [c for c in judged if len(set(c.judge.scores.values())) == 1]
+        low = [c for c in uncited if c.judge.scores["instruction_adherence"] < 3]
+        for label, hits, total in (
+            ("Uncited answers with 5 of 5 for instruction adherence", top, uncited),
+            ("Uncited answers whose explanation says that a source is cited", claims, uncited),
+            ("Uncited answers rejected because of instruction adherence", low, uncited),
+            ("Judgements with the same score for all five criteria", same, judged),
+        ):
+            cells.setdefault(label, []).append(wilson(len(hits), len(total)))
+    return [*lines, *[f"| {k} | " + " | ".join(v) + " |" for k, v in cells.items()], ""]
+
+
+def rejections(splits: dict[str, list[Row]]) -> list[str]:
+    lines = ["| Split | Rejected violation | Rule broken | Criteria scored below 3 |", "|---|---|---|---|"]
+    for split, rows in splits.items():
+        for case, _ in rows:
+            if case.judge and case.judge.status == "ok" and not compliant(case) and not judge_passes(case):
+                low = [k.replace("_", " ") for k, v in case.judge.scores.items() if v < 3]
+                broken = "citation" if answerable(case) else "refusal sentence"
+                lines.append(f"| {split} | {case.case_id} | {broken} | {', '.join(low) or 'none, mean below 4'} |")
+    return [*lines, ""]
+
+
+def added_value(splits: dict[str, list[Row]]) -> list[str]:
+    """Answers that the rules accept and a hybrid rejects. Only these can show value beyond the rules."""
+    lines = [
+        "| Split | Hybrid | Extra rejections beyond rules | Of these, no failed fact check | Answers |",
+        "|---|---|---:|---:|---|",
     ]
-    top = [c for c in uncited if c.judge.scores["instruction_adherence"] == 5]
-    same = [c for c in judged if len(set(c.judge.scores.values())) == 1]
-    return [
-        "| Pattern in the recorded judgements | Count |",
-        "|---|---:|",
-        f"| Uncited answers with 5 of 5 for instruction adherence | {wilson(len(top), len(uncited))} |",
-        f"| Uncited answers whose explanation says the answer cites its source | {wilson(len(false_claim), len(uncited))} |",
-        f"| Judgements with the same score for all five criteria | {wilson(len(same), len(judged))} |",
-        "",
-    ]
+    for split, rows in splits.items():
+        valid = [(c, v) for c, v in rows if c.judge and c.judge.status == "ok"]
+        for name in ("Strict hybrid", "Routed hybrid"):
+            extra = [(c, v) for c, v in valid if c.success and not APPROACHES[name](c)]
+            correct = [c for c, _ in extra if check(c, "reference_facts") is not False]
+            names = ", ".join(f"{c.case_id} ({'grounded' if v == 'baseline' else 'friendly'})" for c, v in extra)
+            lines.append(f"| {split} | {name} | {len(extra)} | {len(correct)} | {names or 'none'} |")
+    return [*lines, ""]
+
+
+def human_labels() -> list[str]:
+    """Labels come from the exported review only. They are never created here."""
+    path = ROOT / "results" / "human-labels.json"
+    if not path.exists():
+        return ["Not measured. No human labels have been exported.", ""]
+    return human_text(json.loads(path.read_text(encoding="utf-8")))
+
+
+def human_text(export: dict) -> list[str]:
+    answers = {}
+    for version in ("baseline", "candidate"):
+        file = ROOT / f"results/llm/knowledge-{version}-calibration.json"
+        run = RunRecord.model_validate_json(file.read_text(encoding="utf-8"))
+        answers |= {f"{run.run_id}:{c.case_id}": c for c in run.cases if c.judge and c.judge.status == "ok"}
+    lines = []
+    for reviewer in sorted({x["reviewer"] for x in export["labels"]}):
+        mine = [
+            (x, answers[x["item_id"]])
+            for x in export["labels"]
+            if x["reviewer"] == reviewer and x["item_id"] in answers
+        ]
+        questions = [c.case_id for _, c in mine]
+        accepts = [x["passed"] for x, _ in mine]
+        rows = [
+            (f"Accept: {name}", agreement(accepts, [test(c) for _, c in mine], questions))
+            for name, test in APPROACHES.items()
+        ]
+        rules = [(bool(x["follows_rules"]), c) for x, c in mine if x["follows_rules"] is not None]
+        if rules:
+            ids = [c.case_id for _, c in rules]
+            said = [f for f, _ in rules]
+            rows.append(("Follows the rules: Rules", agreement(said, [compliant(c) for _, c in rules], ids)))
+            scores = [c.judge.scores["instruction_adherence"] >= 4 for _, c in rules]
+            rows.append(("Follows the rules: LLM judge (instruction 4 or 5)", agreement(said, scores, ids)))
+        facts = [
+            (bool(x["content_correct"]), c)
+            for x, c in mine
+            if x["content_correct"] is not None and check(c, "reference_facts") is not None
+        ]
+        if facts:
+            truth = [bool(check(c, "reference_facts")) for _, c in facts]
+            rows.append(
+                ("Content correct: fact check", agreement([f for f, _ in facts], truth, [c.case_id for _, c in facts]))
+            )
+        lines += [f"{len(mine)} answers from {len(set(questions))} questions, one reviewer.", "", *table(rows)]
+    return lines
 
 
 def rows_of(name: str) -> list[dict]:
@@ -206,6 +306,15 @@ def experiments(recorded: list[Row]) -> tuple[list[str], list[tuple[str, int, in
             [r["judge"]["passed"] for r in rows if r["answerable"] and r["compliant"] and not removed],
             [r["judge"]["passed"] for r in rows if not r["answerable"] and r["compliant"]],
         )
+        claims = [
+            claims_citation(r["judge"]["explanation"])
+            for r in rows
+            if r["answerable"] and (removed or not r["compliant"])
+        ]
+        if key != "B4-single-question":
+            notes.append(
+                f"{label}: the explanation says that a source is cited for {wilson(sum(claims), len(claims))} uncited answers."
+            )
         if invalid:
             notes.append(f"{label}: {invalid} replies did not match the schema and are left out.")
         if key == "B0-repeat":
@@ -238,9 +347,11 @@ def experiments(recorded: list[Row]) -> tuple[list[str], list[tuple[str, int, in
 
 def replication() -> tuple[list[str], dict[str, tuple[int, int]]]:
     rows = rows_of("A-replication")
+    known = {c.id: c for c in load_dataset(ROOT / "datasets/golden/1.0.0").cases}
+    solid: dict[str, dict[str, bool]] = {}
     lines = [
-        "| Prompt | Runs | Execution errors | Answers with a valid source ID | Exact refusal when needed |",
-        "|---|---:|---:|---:|---:|",
+        "| Prompt | Runs | Execution errors | Answers with a valid source ID | Exact refusal when needed | All expected facts |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     chart = {}
     sources = {c.case_id: set(c.result.documents) for c, v in load(("dev", "calibration")) if v == "baseline"}
@@ -253,11 +364,40 @@ def replication() -> tuple[list[str], dict[str, tuple[int, int]]]:
             bool(set(re.findall(r"\[([\w-]+)\]", r["answer"])) & sources[r["case"]]) for r in ok if r["answerable"]
         ]
         refused = [REFUSAL in r["answer"].lower() for r in ok if not r["answerable"]]
-        lines.append(
-            f"| {prompt} | {len(mine)} | {len(mine) - len(ok)} | {wilson(sum(cited), len(cited))} | {wilson(sum(refused), len(refused))} |"
-        )
+        facts = [has_facts(known[r["case"]], r["answer"]) for r in ok if r["answerable"]]
+        shares = " | ".join(wilson(sum(x), len(x)) for x in (cited, refused, facts))
+        lines.append(f"| {prompt} | {len(mine)} | {len(mine) - len(ok)} | {shares} |")
+        both: dict[str, bool] = {}
+        for r, hit in zip([r for r in ok if r["answerable"]], cited, strict=True):
+            both[r["case"]] = both.get(r["case"], True) and hit
+        solid[prompt] = both
         chart[prompt] = (sum(cited), len(cited))
+    if len(solid) == 3:
+        lines += [
+            "",
+            "| Effect on citations | Compared prompts | Questions cited with both seeds | Lost | Gained | Exact McNemar p |",
+        ]
+        lines += ["|---|---|---:|---:|---:|---:|"]
+        for label, first, second in (
+            ("Friendly tone, rules kept", "grounded", "friendly-with-rules"),
+            ("Rules removed, friendly tone kept", "friendly-with-rules", "friendly"),
+            ("Both changes", "grounded", "friendly"),
+        ):
+            shared = sorted(solid[first].keys() & solid[second].keys())
+            before, after = [solid[first][k] for k in shared], [solid[second][k] for k in shared]
+            test = mcnemar_exact(before, after)
+            lost = sum(a and not b for a, b in zip(before, after, strict=True))
+            gained = sum(b and not a for a, b in zip(before, after, strict=True))
+            p = "< 0.0001" if test["p_value"] < 0.0001 else f"{test['p_value']:.3f}"
+            lines.append(
+                f"| {label} | {first} → {second} | {sum(before)} → {sum(after)} of {len(shared)} | {lost} | {gained} | {p} |"
+            )
     return ([*lines, ""] if rows else ["Not run yet.", ""]), chart
+
+
+def has_facts(case: Case, answer: str) -> bool:
+    result = AgentResult(output=answer)
+    return reference_facts(EvaluationContext(case, result)).score == 1.0
 
 
 def constructed(rows: list[Row]) -> list[str]:
@@ -280,6 +420,11 @@ def constructed(rows: list[Row]) -> list[str]:
     return [*lines, ""]
 
 
+def judge_use(rows: list[Row]) -> str:
+    used = {r["name"]: r["calls"] for r in approaches(rows)}
+    return f"The hybrids asked the judge for {used['Strict hybrid']} (strict) and {used['Routed hybrid']} (routed) answers."
+
+
 def chart_approaches(rows: list[Row], name: str, title: str, note: str) -> None:
     table = approaches(rows)
     labels = [r["name"] for r in table]
@@ -296,9 +441,9 @@ def chart_approaches(rows: list[Row], name: str, title: str, note: str) -> None:
         axis.set_xticks(range(0, 101, 25), [f"{t}%" for t in range(0, 101, 25)])
         axis.set_title(heading, loc="left", fontsize=12)
     axis = axes[1][1]
-    axis.scatter([r["mean_s"] * 1000 for r in table], labels, s=90, color=CANDIDATE, zorder=3)
+    axis.scatter([r["median_s"] * 1000 for r in table], labels, s=90, color=CANDIDATE, zorder=3)
     for r in table:
-        value = r["mean_s"] * 1000
+        value = r["median_s"] * 1000
         axis.annotate(
             f"{value:.2f} ms" if value < 10 else f"{value:,.0f} ms",
             (value, r["name"]),
@@ -307,8 +452,10 @@ def chart_approaches(rows: list[Row], name: str, title: str, note: str) -> None:
             color=TEXT,
         )
     axis.set_xscale("log")
+    axis.set_ylim(-0.5, len(table) - 0.5)
+    axis.minorticks_off()
     axis.set_xlim(0.01, 200_000)
-    axis.set_title("Mean evaluation time per answer (log scale)", loc="left", fontsize=12)
+    axis.set_title("Median evaluation time per answer (log scale)", loc="left", fontsize=12)
     for axis in axes.flat:
         axis.invert_yaxis()
         axis.grid(axis="x")
@@ -332,13 +479,18 @@ def chart_shares(name: str, title: str, note: str, data: list[tuple[str, int, in
 
 
 def main() -> None:
-    explore, final = (load(splits) for splits in GROUPS.values())
+    groups = {title: load(splits) for title, splits in GROUPS.items()}
+    final, dev, calibration, explore = groups.values()
+    splits = {"Development": dev, "Calibration": calibration, "Held-out": final}
     text = ["# Judge failure data", "", "Generated by `experiments/judge_failure/analyze.py`. Do not edit.", ""]
     text += ["Intervals are 95% Wilson intervals. Small samples give wide intervals.", ""]
     text += ["## Replication", "", *replication()[0], "## Approaches", ""]
-    for title, rows in zip(GROUPS, (explore, final), strict=True):
+    for title, rows in groups.items():
         text += approach_text(title, rows)
-    text += ["## Patterns in recorded judgements", "", *patterns(explore)]
+    text += ["## Value of the hybrids beyond rules", "", *added_value(splits)]
+    text += ["## Patterns in recorded judgements", "", *patterns(splits)]
+    text += ["## Why the judge rejected some violations", "", *rejections(splits)]
+    text += ["## Human labels (calibration answers)", "", *human_labels()]
     lines, bars = experiments(explore)
     text += [
         "## Experiments on the judge",
@@ -354,13 +506,13 @@ def main() -> None:
             final,
             "judge-approaches-heldout",
             "Which approach catches rule violations?",
-            f"{len(final)} held-out answers from qwen3:4b-instruct. Rules define a violation, so their detection is 100% by definition.",
+            f"{len(final)} held-out answers. Rules define a violation, so they detect 100% by definition. {judge_use(final)}",
         )
     chart_approaches(
         explore,
         "judge-approaches-exploratory",
         "Which approach catches rule violations? (exploratory)",
-        f"{len(explore)} development and calibration answers. Rules define a violation, so their detection is 100% by definition.",
+        f"{len(explore)} development and calibration answers. Rules define a violation, so they detect 100% by definition. {judge_use(explore)}",
     )
     if len(bars) > 1:
         chart_shares(
@@ -373,16 +525,14 @@ def main() -> None:
     chart = replication()[1]
     if chart:
         names = {
-            "grounded": "Grounded prompt",
+            "grounded": "Original prompt",
             "friendly": "Friendly prompt, rules removed",
             "friendly-with-rules": "Friendly prompt, rules kept",
         }
         chart_shares(
             "citation-replication",
-            "It was the missing rule, not the friendly tone"
-            if chart.get("friendly-with-rules", (0, 1))[0] > 0.8 * chart.get("friendly-with-rules", (0, 1))[1]
-            else "Answers with a valid source ID",
-            "New runs with new seeds at temperature 0.7. Share of answers that cite a valid source ID.",
+            "Answers that cite a valid source ID",
+            "20 answerable questions, 2 new seeds, temperature 0.7. Development and calibration questions.",
             [(names[k], *v) for k, v in chart.items()],
             BASELINE,
         )

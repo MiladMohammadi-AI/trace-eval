@@ -84,8 +84,8 @@ def llm_quality(pairs: dict[str, tuple[RunRecord, RunRecord]]) -> None:
     figure, axes = plt.subplots(1, len(pairs), figsize=(11, 5), sharey=True, squeeze=False)
     for axis, (split, runs) in zip(axes[0], pairs.items(), strict=True):
         for offset, run, color, label in (
-            (-0.165, runs[0], BASELINE, "Grounded prompt"),
-            (0.165, runs[1], CANDIDATE, "Friendly prompt"),
+            (-0.165, runs[0], BASELINE, "Original prompt"),
+            (0.165, runs[1], CANDIDATE, "Friendly prompt, rules removed"),
         ):
             points = [(i + offset, value(run, k)) for i, k in enumerate(names) if value(run, k) is not None]
             bars = axis.bar([p[0] for p in points], [p[1] for p in points], width=0.3, color=color, label=label)
@@ -130,7 +130,7 @@ def latency(automation: dict[str, RunRecord], pair: tuple[RunRecord, RunRecord])
     left.set_xlabel("ms (tool delays are simulated)")
     compute = {
         name: [c.result.model_compute_ms for c in run.cases if c.result.model_compute_ms]
-        for name, run in zip(("Grounded", "Friendly"), pair, strict=True)
+        for name, run in zip(("Original", "Friendly,\nrules removed"), pair, strict=True)
     }
     strip(right, compute, [BASELINE, CANDIDATE])
     right.set_title("Local model, compute time only", loc="left")
@@ -140,7 +140,7 @@ def latency(automation: dict[str, RunRecord], pair: tuple[RunRecord, RunRecord])
         figure,
         "latency-distribution",
         "Latency per case",
-        "Each dot is one case. Waiting time on the shared GPU is excluded on the right.",
+        "Each dot is one case. Right: development split, waiting for the shared GPU excluded.",
     )
 
 
@@ -148,8 +148,8 @@ def judge_scores(pairs: dict[str, tuple[RunRecord, RunRecord]]) -> None:
     bins = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5.01]
     figure, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     for axis, index, color, label in (
-        (axes[0], 0, BASELINE, "Grounded prompt"),
-        (axes[1], 1, CANDIDATE, "Friendly prompt"),
+        (axes[0], 0, BASELINE, "Original prompt"),
+        (axes[1], 1, CANDIDATE, "Friendly prompt, rules removed"),
     ):
         scores = [c.judge.mean_score for p in pairs.values() for c in p[index].cases if c.judge and c.judge.mean_score]
         axis.hist(scores, bins=bins, color=color, edgecolor=SURFACE, linewidth=2)
@@ -169,7 +169,7 @@ def judge_scores(pairs: dict[str, tuple[RunRecord, RunRecord]]) -> None:
 
 def tokens(pairs: dict[str, tuple[RunRecord, RunRecord]]) -> None:
     figure, axis = plt.subplots(figsize=(11, 4.8))
-    for index, color, label in ((0, BASELINE, "Grounded prompt"), (1, CANDIDATE, "Friendly prompt")):
+    for index, color, label in ((0, BASELINE, "Original prompt"), (1, CANDIDATE, "Friendly prompt, rules removed")):
         cases = [c for p in pairs.values() for c in p[index].cases if c.result.output_tokens is not None]
         axis.scatter(
             [c.result.output_tokens for c in cases], [c.score * 100 for c in cases],
@@ -248,7 +248,7 @@ def judge_and_rules() -> str:
         "| Answers | Rules pass, judge passes | Rules pass, judge fails | Rules fail, judge passes | Rules fail, judge fails |"
     ]
     lines += ["|---|---:|---:|---:|---:|"]
-    for prompt, name in (("Grounded prompt", "baseline"), ("Friendly prompt", "candidate")):
+    for prompt, name in (("Original prompt", "baseline"), ("Friendly prompt, rules removed", "candidate")):
         counts = dict.fromkeys(((True, True), (True, False), (False, True), (False, False)), 0)
         for path in sorted(LLM.glob(f"knowledge-{name}-*.json")):
             for case in load(path).cases:
@@ -326,9 +326,14 @@ def main() -> None:
         ]
         text += [f"Gate exit codes: good candidate {good['exit_code']}, regressed candidate {gate['exit_code']}.", ""]
     text += heldout_fixtures()
-    text += ["## Local language model", "", "Wall-clock latency includes waiting for a shared GPU.", ""]
+    text += [
+        "## Local language model",
+        "",
+        "Wall-clock latency includes waiting for a GPU shared with other programs. In the held-out run, the baseline's model time is inflated too, so the latency and compute differences there say nothing about the prompts.",
+        "",
+    ]
     for title, (first, second) in pairs.items():
-        text += [f"### {title}: grounded prompt and friendly prompt", "", table(first, second), ""]
+        text += [f"### {title}: original prompt and friendly prompt without rules", "", table(first, second), ""]
         test = compare_runs(first, second).success_test
         if test:
             text += [

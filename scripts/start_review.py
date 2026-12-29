@@ -1,7 +1,7 @@
 """Open the labelling page for the 24 prepared answers.
 
 Usage: python scripts/start_review.py [PORT]     then open the printed address.
-Labels are kept in data/review.db. No other script writes to or deletes that file.
+Labels are kept in data/review-human.db. No other script writes to or deletes that file.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from traceeval.cli import app
 from traceeval.storage import Store
 
 ROOT = Path(__file__).resolve().parents[1]
-DATABASE = ROOT / "data" / "review.db"
+DATABASE = ROOT / "data" / "review-human.db"
 
 
 def main() -> None:

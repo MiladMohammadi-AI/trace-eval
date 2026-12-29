@@ -151,6 +151,8 @@ def slides() -> str:
     model = good["agent"]["config"]["model"]["id"]
     cases = len(good["cases"])
     lost = comparison["success_test"]["lost"]
+    violations = [c for c in bad["cases"] if any(e["passed"] is False for e in c["evaluations"])]
+    broken, wrong = len(violations), sum(c["judge"]["passed"] is True for c in violations)
 
     def stat(value: str, label: str, color: str = "#e6edf7") -> str:
         return f'<div class="stat"><b style="color:{color}">{value}</b><span>{label}</span></div>'
@@ -160,16 +162,16 @@ def slides() -> str:
         <p>TraceEval is an open-source tool that traces AI agents, tests every version and fails the build when quality drops.</p>
         <img class="shot" src="{image(ROOT / "screenshots/regressions.png")}">""",
         f"""<h2>Nothing crashed. The answers got worse.</h2>
-        <p>I asked a local model ({model}) to sound friendlier. It ran {cases} unseen questions without a single error.</p>
+        <p>I rewrote a prompt in a friendlier tone and dropped its citation rules. The local model ({model}) answered {cases} held-out questions without a single error.</p>
         <div class="stats">{stat(percent(good, "citation_accuracy"), "cited the right source before", GREEN)}{stat(percent(bad, "citation_accuracy"), "cited it after", RED)}
         {stat(percent(bad, "fact_accuracy"), "of the new answers still had the right facts")}{stat(percent(bad, "error_rate"), "error rate after the change")}</div>
         <p>The prompt was made worse on purpose. Uptime and error dashboards would show nothing.</p>""",
         f"""<h2>Trace first, then evaluate</h2><img class="wide" src="{image(MARKETING / "architecture.png")}">
         <ul><li>OpenTelemetry spans for every agent, model, tool and retrieval step</li><li>Prompts and answers stay out of traces by default</li>
         <li>Versioned test cases and agent versions</li><li>Everything runs on one machine</li></ul>""",
-        """<h2>Rules, then a judge, then a decision</h2><ol>
+        f"""<h2>Rules, then a judge, then a decision</h2><ol>
         <li><b>Deterministic checks</b> cover facts, citations, tool choice, arguments and JSON.</li>
-        <li><b>An LLM judge</b> scores what rules cannot. Do not let it block anything until people have checked its scores.</li>
+        <li><b>An LLM judge</b> can score what rules cannot. Ours accepted {wrong} of {broken} held-out answers that broke a rule, so test yours first.</li>
         <li><b>Paired comparison</b> separates a real drop from weak evidence.</li>
         <li><b>The CI gate</b> returns an exit code. Missing evidence never passes.</li></ol>"""
         f'<img class="wide" src="{image(MARKETING / "ci-gate.png")}">',

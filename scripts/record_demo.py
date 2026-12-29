@@ -52,7 +52,7 @@ def main() -> None:
         page.get_by_text("execute_tool create_purchase_order").first.click()
         caption(page, "This tool failed, and the agent tried again")
         page.wait_for_timeout(2600)
-        visit("regressions", "A friendlier prompt on a real local model", 1600)
+        visit("regressions", "A friendlier prompt without its citation rules, on a real local model", 1600)
         page.locator("text=exact McNemar").first.evaluate(
             "e => scrollTo({top: e.closest('.panel').offsetTop - 24, behavior: 'smooth'})"
         )
