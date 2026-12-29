@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-ink: #0a0f1a;
+  --color-panel: #111827;
+  --color-raised: #182235;
+  --color-line: #243047;
+  --color-text: #e6edf7;
+  --color-muted: #9aa8bd;
+  --color-cyan: #22d3ee;
+  --color-violet: #a78bfa;
+  --color-good: #34d399;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
+}
+
+@layer base {
+  body { @apply bg-ink text-text font-sans text-sm antialiased; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-semibold; }
+  a, button, select, input, textarea, summary { @apply outline-offset-2 focus-visible:outline-2 focus-visible:outline-cyan; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+}
+
+@layer components {
+  .panel { @apply bg-panel border border-line rounded-lg; }
+  .btn { @apply bg-cyan text-ink font-semibold rounded-md px-3.5 py-2 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-quiet { @apply border border-line rounded-md px-3 py-1.5 text-text hover:bg-raised disabled:opacity-40; }
+  .field { @apply bg-ink border border-line rounded-md px-3 py-2 text-text w-full; }
+  .tbl { @apply w-full text-left; }
+  .tbl th { @apply text-muted font-medium px-4 py-2.5 border-b border-line whitespace-nowrap; }
+  .tbl td { @apply px-4 py-2.5 border-b border-line/60 align-top; }
+  .tbl tr:last-child td { @apply border-b-0; }
+  .num { @apply tabular-nums text-right; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
