@@ -95,4 +95,4 @@ def test_agreement_counts_and_undefined_values() -> None:
     ],
 )
 def test_citation_claims(text: str, expected: bool) -> None:
-    assert load("experiments/judge_failure/analyze.py").claims_citation(text) is expected
+    assert load("experiments/judge_failure/claims.py").claims_citation(text) is expected

@@ -23,6 +23,7 @@ from traceeval.stats import cohens_kappa, mcnemar_exact
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+from claims import claims_citation  # noqa: E402
 from human import agreement, table  # noqa: E402
 from make_results import BASELINE, CANDIDATE, MUTED, TEXT, finish  # noqa: E402
 
@@ -34,9 +35,6 @@ GROUPS = {
     "Calibration (exploratory)": ("calibration",),
     "Development and calibration together (exploratory)": ("dev", "calibration"),
 }
-# Checked by hand for the recorded judge only. Other judges use other words, so it is not applied to them.
-CLAIM = re.compile(r"\bcit(?:es|ing|ed)\b|with the source ID")
-DENIAL = re.compile(r"(?:without|not|no) cit|does not (?:include|contain|provide)[^.]*(?:source|ID|citation)", re.I)
 Row = tuple[CaseResult, str]
 
 
@@ -158,10 +156,6 @@ def approach_text(title: str, rows: list[Row]) -> list[str]:
         counts = [sum(test(c) for c, v in rows if v == version) for version in ("baseline", "candidate")]
         lines.append(f"| {kind} | {counts[0]} | {counts[1]} |")
     return [*lines, ""]
-
-
-def claims_citation(explanation: str) -> bool:
-    return bool(CLAIM.search(explanation)) and not DENIAL.search(explanation)
 
 
 def patterns(splits: dict[str, list[Row]]) -> list[str]:
