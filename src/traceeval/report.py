@@ -89,10 +89,8 @@ def comparison_markdown(item: Comparison) -> str:
             )
     if item.success_test:
         test = item.success_test
-        lines += [
-            "",
-            f"Exact McNemar test: {test['lost']} cases lost, {test['gained']} gained, p = {test['p_value']:.4f}.",
-        ]
+        p_value = "< 0.0001" if test["p_value"] < 0.0001 else f"= {test['p_value']:.4f}"
+        lines += ["", f"Exact McNemar test: {test['lost']} cases lost, {test['gained']} gained, p {p_value}."]
     if item.config_changes:
         lines += ["", "## Configuration changes", "", "| Setting | Baseline | Candidate |", "|---|---|---|"]
         lines += [f"| `{c['path']}` | {_cell(c['baseline'])} | {_cell(c['candidate'])} |" for c in item.config_changes]

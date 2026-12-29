@@ -28,14 +28,14 @@ export default function TraceDetail() {
       {problem && <State error={problem} />}
       <Stats items={[{ name: "Duration", value: ms(data.duration_ms) }, { name: "Spans", value: count(data.span_count), note: `${data.error_count} with errors` }, { name: "Model / tool calls", value: `${data.model_calls} / ${data.tool_calls}` }, { name: "Tokens in / out", value: data.input_tokens == null ? "Not reported" : `${count(data.input_tokens)} / ${count(data.output_tokens)}`, note: data.model ?? undefined }]} />
       {data.issues.length > 0 && <Panel title="Trace problems"><ul className="space-y-1 text-warn">{data.issues.map((i) => <li key={i}>{i}</li>)}</ul></Panel>}
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Panel title="Waterfall" pad={false}>
           <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-line px-4 py-2 text-muted">{[...new Set(data.spans.map((s) => s.category))].map((c) => <span key={c} className="inline-flex items-center gap-1.5"><i className="size-2.5 rounded-sm" style={{ background: color(c) }} />{sentence(c)}</span>)}</div>
-          <ol className="min-w-[640px]">{rows.map(({ span: s, depth, orphan }) => {
+          <ol className="min-w-[560px]">{rows.map(({ span: s, depth, orphan }) => {
             const left = ((s.start_ns - data.start_ns) / 1e6 / total) * 100;
             const width = (s.duration_ms / total) * 100;
             return (
-              <li key={s.span_id}><button onClick={() => setSelected(s.span_id)} aria-pressed={s.span_id === span.span_id} className={`grid w-full grid-cols-[280px_1fr_84px] items-center gap-3 border-b border-line/50 px-4 py-1.5 text-left hover:bg-raised ${s.span_id === span.span_id ? "bg-raised" : ""}`}>
+              <li key={s.span_id}><button onClick={() => setSelected(s.span_id)} aria-pressed={s.span_id === span.span_id} className={`grid w-full grid-cols-[230px_1fr_72px] 2xl:grid-cols-[280px_1fr_84px] items-center gap-3 border-b border-line/50 px-4 py-1.5 text-left hover:bg-raised ${s.span_id === span.span_id ? "bg-raised" : ""}`}>
                 <span className="truncate" style={{ paddingLeft: depth * 16 }} title={s.name}>{s.status === "error" && <span className="mr-1 text-bad" aria-label="Error">✕</span>}{s.name}{orphan && <span className="text-warn"> (parent missing)</span>}</span>
                 <span className="relative h-4 rounded-sm bg-ink"><i className="absolute inset-y-0.5 rounded-[3px]" style={{ left: `${Math.min(left, 99.5)}%`, width: `max(3px, ${width}%)`, background: color(s.category), outline: s.status === "error" ? "2px solid #f87171" : undefined }} /></span>
                 <span className="num text-muted">{ms(s.duration_ms)}</span>
