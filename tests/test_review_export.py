@@ -40,28 +40,30 @@ def test_export_needs_a_finished_review_and_never_overwrites(tmp_path: Path) -> 
     export = load("scripts/export_labels.py").export
     database, target = tmp_path / "review.db", tmp_path / "labels.json"
     with pytest.raises(SystemExit, match="No review found"):
-        export(database, target, "test")
+        export(database, target, "test", "ai-assisted")
     assert not database.exists()
     store = Store(database)
     add_label(store, "run:a")
     with pytest.raises(SystemExit, match="has not finished"):
-        export(database, target, "test")
+        export(database, target, "test", "ai-assisted")
     assert not target.exists()
 
     store.put("review_complete", "bot", {"reviewer": "bot"})
     with pytest.raises(SystemExit, match="has not finished"):
-        export(database, target, "test")
+        export(database, target, "test", "ai-assisted")
     store.put("review_complete", "test", {"reviewer": "test"})
-    export(database, target, "test")
+    export(database, target, "test", "ai-assisted")
     first = target.read_bytes()
-    assert "aggregate results" in json.loads(first)["context"]["prior_knowledge"]
-    export(database, target, "test")
+    body = json.loads(first)
+    assert body["provenance"]["kind"] == "ai-assisted"
+    assert [x["reviewer"] for x in body["labels"]] == ["reviewer-1"]
+    export(database, target, "test", "ai-assisted")
     assert target.read_bytes() == first
 
     add_label(store, "run:a", passed=False)
     store.close()
     with pytest.raises(SystemExit, match="not overwritten"):
-        export(database, target, "test")
+        export(database, target, "test", "ai-assisted")
     assert target.read_bytes() == first
 
 

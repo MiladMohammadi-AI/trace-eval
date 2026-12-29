@@ -230,3 +230,6 @@ __marimo__/
 node_modules/
 frontend/dist/
 /site/
+
+# Private drafts, never published with the repository
+/drafts/

@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKETING = ROOT / "assets" / "marketing"
+DRAFTS = ROOT / "drafts"  # Not in Git. LinkedIn material is published only after approval.
 CYAN, VIOLET, GREEN, RED, AMBER = "#22d3ee", "#a78bfa", "#34d399", "#f87171", "#fbbf24"
 MARK = """<svg viewBox="0 0 64 64" class="mark"><g fill="none" stroke-linecap="round" stroke-width="7">
 <path d="M11 17h42" stroke="{c}"/><path d="M19 31h15" stroke="{v}"/><path d="m26 45 8 8 19-22" stroke="{g}" stroke-linejoin="round"/></g></svg>"""
@@ -171,20 +172,19 @@ def slides() -> str:
         <li>Versioned test cases and agent versions</li><li>Everything runs on one machine</li></ul>""",
         f"""<h2>Rules, then a judge, then a decision</h2><ol>
         <li><b>Deterministic checks</b> cover facts, citations, tool choice, arguments and JSON.</li>
-        <li><b>An LLM judge</b> can score what rules cannot. Ours accepted {wrong} of {broken} held-out answers that broke a rule, so test yours first.</li>
-        <li><b>Paired comparison</b> separates a real drop from weak evidence.</li>
+        <li><b>An LLM judge</b> scores the rest. Ours accepted {wrong} of {broken} held-out answers that broke a rule.</li>
+        <li><b>Paired comparison</b> tells a real drop from weak evidence.</li>
         <li><b>The CI gate</b> returns an exit code. Missing evidence never passes.</li></ol>"""
         f'<img class="wide" src="{image(MARKETING / "ci-gate.png")}">',
         f"""<h2>Measured, not estimated</h2><div class="stats">
-        {stat(f"{lost} of {len(support['cases'])}", "support cases lost after tool descriptions got worse. The gate returned exit code 1.", RED)}
-        {stat(f"{good['metrics']['model_compute_p50_ms']['value'] / 1000:.1f} s", f"median model time per answer, {model} on a laptop GPU")}
+        {stat(f"{lost} of {len(support['cases'])}", "cases lost by a rule-based test agent after its tool descriptions got worse. Gate: exit code 1.", RED)}
+        {stat(f"{read('llm/knowledge-baseline-dev.json')['metrics']['model_compute_p50_ms']['value'] / 1000:.1f} s", f"median model time per answer, {model} on a laptop GPU")}
         {stat(f"{speed['span_overhead']['microseconds_per_recorded_span'] / 1000:.1f} ms", "to record one span")}
         {stat(f"{speed['ingestion']['spans_per_second'] / 1000:.1f}k", "spans stored per second")}</div>
-        <p>The support agent is a rule-based test program, not a language model. All raw results are in the repository.</p>
-        <img class="wide" src="{image(ROOT / "docs/assets/charts/quality-comparison.png")}">""",
+        <img class="wide" style="width:80%;align-self:center" src="{image(ROOT / "docs/assets/charts/quality-comparison.png")}">""",
         """<h2>Useful, with limits</h2><ul><li>Test prompt, model and tool changes before you merge them</li><li>Find the step where an agent went wrong</li>
         <li>Check whether you can trust an LLM judge</li></ul>
-        <h3>What it does not prove yet</h3><ul><li>The dataset is small and synthetic</li><li>The judge has not been compared with people</li><li>A gate blocks merging only if the check is required</li></ul>
+        <h3>What it does not prove yet</h3><ul><li>The dataset is small and synthetic</li><li>The judge has not been checked against independent human labels</li><li>A gate blocks merging only if the check is required</li></ul>
         <p class="ask">How do you find out that an agent got worse?</p><p class="link">github.com/MiladMohammadi-AI/trace-eval</p>""",
     ]
     css = """@page{size:1080px 1350px;margin:0} body{width:1080px;height:auto;overflow:visible}
@@ -212,13 +212,15 @@ def banner(width: int, height: int, size: int, picture: bool) -> str:
 
 def main() -> None:
     MARKETING.mkdir(parents=True, exist_ok=True)
+    DRAFTS.mkdir(exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")
 
         def shoot(name: str, html: str, width: int, height: int, scale: float = 1, clear: bool = False) -> None:
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=scale)
             page.set_content(html, wait_until="load")
-            page.screenshot(path=MARKETING / f"{name}.png", omit_background=clear)
+            folder = DRAFTS if name.startswith("linkedin") else MARKETING
+            page.screenshot(path=folder / f"{name}.png", omit_background=clear)
             page.close()
 
         for name, mark, ink in (("logo-dark", DARK_MARK, "#e6edf7"), ("logo-light", LIGHT_MARK, "#0f172a")):
@@ -238,7 +240,7 @@ def main() -> None:
                 f"(e => e.scrollHeight > e.clientHeight)(document.querySelectorAll('section')[{i - 1}])"
             )
             assert not tall, f"slide {i} overflows"
-        page.pdf(path=MARKETING / "linkedin-carousel.pdf", width="1080px", height="1350px", print_background=True)
+        page.pdf(path=DRAFTS / "linkedin-carousel.pdf", width="1080px", height="1350px", print_background=True)
         browser.close()
     print("Wrote", ", ".join(sorted(f.name for f in MARKETING.iterdir())))
 

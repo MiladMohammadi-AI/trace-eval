@@ -65,3 +65,9 @@ Nothing above changes: same prompts, judge, evaluators, experiments and approach
 - **Human labels (24 calibration answers, one reviewer):** the main measure is agreement and Cohen's kappa between "Would you accept it?" and the judge's verdict. "Fail" is the positive class for precision and recall. Secondary: the same for each approach, "follows the rules" against the deterministic rules, and "content is correct" against the fact check. The 24 answers come from 12 questions, so intervals resample questions. Undefined values are reported as undefined.
 - **Reviewer bias:** the reviewer knew the aggregate judge results before labelling (see `docs/human-annotation.md`). One informed reviewer is not a human consensus.
 - Exported labels are never edited or overwritten.
+
+## Amendment 3, after the labels were read
+
+The reviewer stated that ChatGPT helped with some of the 24 labels. It is not recorded which. The analysis planned as
+"human labels" is therefore reported as agreement with **AI-assisted labels**, and independent human agreement
+as not measured. Calculations and labels did not change. Reviewer names were replaced in the published files.

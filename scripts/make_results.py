@@ -7,6 +7,7 @@ Usage: python scripts/make_results.py
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
@@ -208,9 +209,9 @@ def tools(automation: dict[str, RunRecord]) -> None:
     )
 
 
-def agreement() -> str:
-    """Use exported human labels if they exist. They are never generated."""
-    path = ROOT / "results" / "human-labels.json"
+def assisted_agreement() -> str:
+    """Use the exported AI-assisted labels if they exist. They are not independent human labels."""
+    path = ROOT / "results" / "ai-assisted-labels.json"
     items = [
         {"item_id": f"{run.run_id}:{c.case_id}", "judge": c.judge.model_dump() if c.judge else None}
         for name in ("baseline", "candidate")
@@ -221,22 +222,28 @@ def agreement() -> str:
     labels = json.loads(path.read_text(encoding="utf-8"))["labels"] if path.exists() else []
     report = calibration_report(items, labels)
     if not report["metrics"]:
-        return (
-            f"Not measured. {report['judged_items']} judged answers are ready to label, and no human labels exist.\n"
-            "Agreement, kappa, precision and recall are therefore unknown."
-        )
+        return f"Not measured. {report['judged_items']} judged answers are ready to label."
     figure, axis = plt.subplots(figsize=(7, 6))
+    counts = Counter((p["human"], p["judge"]) for p in report["points"])
     axis.scatter(
-        [p["human"] for p in report["points"]], [p["judge"] for p in report["points"]], s=80, color=CANDIDATE, alpha=0.8
+        [x for x, _ in counts],
+        [y for _, y in counts],
+        s=[260 + 70 * n for n in counts.values()],
+        color=CANDIDATE,
+        zorder=3,
     )
-    axis.set(xlabel="Human score", ylabel="Judge mean score", xlim=(0.8, 5.2), ylim=(0.8, 5.2))
+    for (x, y), n in counts.items():
+        axis.text(x, y, str(n), ha="center", va="center", color="white", fontweight="bold", zorder=4)
+    axis.set_xticks(range(1, 6))
+    axis.set_yticks(range(1, 6))
+    axis.set(xlabel="AI-assisted label", ylabel="Judge mean score", xlim=(0.7, 5.4), ylim=(0.7, 5.4))
     axis.grid()
     figure.subplots_adjust(left=0.12, right=0.97, top=0.88, bottom=0.2)
     finish(
         figure,
-        "human-judge-agreement",
-        "Human and judge scores",
-        f"{report['labelled_items']} answers, {report['reviewers']} reviewer(s).",
+        "assisted-label-agreement",
+        "AI-assisted labels and judge scores",
+        f"{report['labelled_items']} answers, {report['reviewers']} reviewer with AI help. Not independent human evaluation. Numbers count answers.",
     )
     rows = "\n".join(f"| {k} | {'undefined' if v is None else f'{v:.2f}'} |" for k, v in report["metrics"].items())
     notes = "\n".join(f"- {n}" for n in report["limitations"])
@@ -352,7 +359,15 @@ def main() -> None:
     text += ["", "## Judge under manipulation", "", "| Measure | Value |", "|---|---:|"]
     text += [f"| {k.replace('_', ' ')} | {v} |" for k, v in robustness.items() if not isinstance(v, dict | str)]
     text += ["", "## Judge and rule-based checks", "", judge_and_rules(), ""]
-    text += ["## Human and judge agreement", "", agreement(), ""]
+    text += ["## Independent human agreement", "", "Not measured. No independent human labels exist.", ""]
+    text += [
+        "## Agreement with AI-assisted labels",
+        "",
+        "An AI assistant helped with some of these labels, and it is not recorded which.",
+        "",
+        assisted_agreement(),
+        "",
+    ]
     bench = json.loads((ROOT / "results/benchmarks.json").read_text(encoding="utf-8"))
     overhead, ingest = bench["span_overhead"], bench["ingestion"]
     text += ["## Platform performance", "", "| Measure | Value |", "|---|---:|"]

@@ -12,6 +12,7 @@ function Guide({ open }: { open: boolean }) {
   return (
     <details open={open} className="panel p-4">
       <summary className="font-semibold">How to judge an answer</summary>
+      <p className="mt-3">Decide on your own, without an AI assistant. Otherwise the result compares one model with another.</p>
       <div className="mt-3 grid gap-6 lg:grid-cols-2">
         <ol className="list-decimal space-y-3 pl-5">
           <li><b>Is the content correct?</b> Compare the answer with the source material only. Choose yes if every statement is supported and every part of the question is answered. If the sources have no answer, correct content says so.</li>

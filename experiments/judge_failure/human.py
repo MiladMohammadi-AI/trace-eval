@@ -1,4 +1,4 @@
-"""Compare exported human labels with the judge, the rules and the hybrids. Labels are only read.
+"""Compare exported labels with the judge, the rules and the hybrids. Labels are only read.
 
 Used by analyze.py. The measures are defined in PROTOCOL.md, amendment 2.
 """
@@ -56,8 +56,8 @@ def show(value: float | None, limits: tuple[float, float] | None = None) -> str:
 
 def table(rows: list[tuple[str, dict[str, Any]]]) -> list[str]:
     lines = [
-        "| Compared with the reviewer | Agreement | Cohen's kappa | Precision (fail) | Recall (fail) "
-        "| Both accept | Only reviewer accepts | Only the other accepts | Both reject |",
+        "| Compared with the labels | Agreement | Cohen's kappa | Precision (fail) | Recall (fail) "
+        "| Both accept | Only label accepts | Only the other accepts | Both reject |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name, r in rows:

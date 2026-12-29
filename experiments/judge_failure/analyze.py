@@ -34,7 +34,7 @@ GROUPS = {
     "Calibration (exploratory)": ("calibration",),
     "Development and calibration together (exploratory)": ("dev", "calibration"),
 }
-# Read all matches by hand before trusting this pattern.
+# Checked by hand for the recorded judge only. Other judges use other words, so it is not applied to them.
 CLAIM = re.compile(r"\bcit(?:es|ing|ed)\b|with the source ID")
 DENIAL = re.compile(r"(?:without|not|no) cit|does not (?:include|contain|provide)[^.]*(?:source|ID|citation)", re.I)
 Row = tuple[CaseResult, str]
@@ -211,12 +211,13 @@ def added_value(splits: dict[str, list[Row]]) -> list[str]:
     return [*lines, ""]
 
 
-def human_labels() -> list[str]:
-    """Labels come from the exported review only. They are never created here."""
-    path = ROOT / "results" / "human-labels.json"
+def human_labels(name: str, missing: str) -> list[str]:
+    """Labels come from an exported review only. They are never created here."""
+    path = ROOT / "results" / name
     if not path.exists():
-        return ["Not measured. No human labels have been exported.", ""]
-    return human_text(json.loads(path.read_text(encoding="utf-8")))
+        return [missing, ""]
+    export = json.loads(path.read_text(encoding="utf-8"))
+    return [export["provenance"]["note"], "", *human_text(export)]
 
 
 def human_text(export: dict) -> list[str]:
@@ -306,15 +307,6 @@ def experiments(recorded: list[Row]) -> tuple[list[str], list[tuple[str, int, in
             [r["judge"]["passed"] for r in rows if r["answerable"] and r["compliant"] and not removed],
             [r["judge"]["passed"] for r in rows if not r["answerable"] and r["compliant"]],
         )
-        claims = [
-            claims_citation(r["judge"]["explanation"])
-            for r in rows
-            if r["answerable"] and (removed or not r["compliant"])
-        ]
-        if key != "B4-single-question":
-            notes.append(
-                f"{label}: the explanation says that a source is cited for {wilson(sum(claims), len(claims))} uncited answers."
-            )
         if invalid:
             notes.append(f"{label}: {invalid} replies did not match the schema and are left out.")
         if key == "B0-repeat":
@@ -490,7 +482,10 @@ def main() -> None:
     text += ["## Value of the hybrids beyond rules", "", *added_value(splits)]
     text += ["## Patterns in recorded judgements", "", *patterns(splits)]
     text += ["## Why the judge rejected some violations", "", *rejections(splits)]
-    text += ["## Human labels (calibration answers)", "", *human_labels()]
+    text += ["## Independent human labels", ""]
+    text += human_labels("human-labels.json", "Not measured. No independent human labels exist.")
+    text += ["## AI-assisted labels (calibration answers)", ""]
+    text += human_labels("ai-assisted-labels.json", "None exported.")
     lines, bars = experiments(explore)
     text += [
         "## Experiments on the judge",
@@ -518,7 +513,7 @@ def main() -> None:
         chart_shares(
             "judge-experiments",
             "Uncited answers accepted by the judge",
-            "Lower is better. Development and calibration answers. Judge phi4-mini:3.8b unless noted.",
+            "Lower is better, but B1 also rejected all 20 cited answers. Development and calibration answers. Judge phi4-mini:3.8b, except B5.",
             bars,
             CANDIDATE,
         )

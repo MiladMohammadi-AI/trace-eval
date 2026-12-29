@@ -18,7 +18,7 @@ CSS = """
 html,body{background:#fff!important;color-scheme:light!important}
 .md-header,.md-sidebar,.md-footer,.md-top,.headerlink{display:none!important}
 .md-content__inner{margin:0!important;padding:0!important} .md-typeset{font-size:10.5pt!important}
-table,img,figure{break-inside:avoid} h2,h3{break-after:avoid}
+table,img,figure,p:has(img){break-inside:avoid} p:has(img){padding-top:6px} img{display:block} h2,h3{break-after:avoid}
 """
 
 

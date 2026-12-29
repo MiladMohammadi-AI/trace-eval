@@ -97,6 +97,8 @@ def calibration_report(items: list[dict[str, Any]], labels: list[dict[str, Any]]
         report["limitations"].append("No human labels have been collected, so agreement is not measured.")
     elif count < MINIMUM_ITEMS:
         report["limitations"].append(f"Only {count} items are labelled; at least {MINIMUM_ITEMS} are needed.")
+    if count:
+        report["limitations"].append("TraceEval cannot check whether a reviewer used an AI assistant.")
     if len(reviewers) == 1:
         report["limitations"].append("There is one reviewer, so human-to-human agreement is unknown.")
     if len(reviewers) >= 2:
