@@ -11,8 +11,8 @@ cd frontend && npm ci && npm run build
 ## Check your change
 
 ```bash
-ruff format src tests scripts examples benchmarks
-ruff check src tests scripts examples benchmarks
+ruff format src tests scripts examples benchmarks experiments
+ruff check src tests scripts examples benchmarks experiments
 mypy
 pytest -n auto
 cd frontend && npm test && npm run build
