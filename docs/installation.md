@@ -38,7 +38,8 @@ docker compose --profile collector up --build
 
 !!! note
     The container setup has not been run on the maintainer's machine, which has
-    no Docker. The CI workflow builds and starts it.
+    no Docker. The *Container verification* workflow builds it on GitHub and runs
+    `scripts/verify_container.sh`, which you can also run yourself. The workflow has not run yet.
 
 ## Settings
 
