@@ -1,0 +1,198 @@
+{
+ "comparison_id": "cmp-153ba965ec73",
+ "created_at": "2026-12-29T14:27:10+00:00",
+ "baseline": {
+  "run_id": "run-20261229-142705-a4ea5a",
+  "agent": "automation-agent",
+  "version": "1.0.0",
+  "hash": "c8b0c34c0929c6d0",
+  "suite": "automation",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "candidate": {
+  "run_id": "run-20261229-142706-35f8fe",
+  "agent": "automation-agent",
+  "version": "1.2.0",
+  "hash": "5c508ef3cc0c1a99",
+  "suite": "automation",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "notes": [],
+ "overall": "regression",
+ "metrics": [
+  {
+   "metric": "task_success_rate",
+   "outcome": "regression",
+   "baseline": 1.0,
+   "candidate": 0.6,
+   "worsening": 0.4,
+   "interval": [
+    0.1,
+    0.7
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Worse than the limit, and the interval excludes no change."
+  },
+  {
+   "metric": "mean_score",
+   "outcome": "regression",
+   "baseline": 1.0,
+   "candidate": 0.8933333400000001,
+   "worsening": 0.10666666,
+   "interval": [
+    0.02666666,
+    0.19
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Worse than the limit, and the interval excludes no change."
+  },
+  {
+   "metric": "tool_selection_accuracy",
+   "outcome": "insufficient_evidence",
+   "baseline": 1.0,
+   "candidate": 0.7,
+   "worsening": 0.3,
+   "interval": [
+    0.0,
+    0.6
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Worse than the limit, but the interval includes no change."
+  },
+  {
+   "metric": "error_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "latency_p50_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 22.449499956564978,
+   "candidate": 14.719850005349144,
+   "worsening": -0.34431278942386545,
+   "interval": [
+    -0.7065279874339176,
+    -0.004764024613728956
+   ],
+   "relative": true,
+   "pairs": 10,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "latency_p95_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 30.775954993441694,
+   "candidate": 22.03242000832688,
+   "worsening": -0.28410279996114,
+   "interval": [
+    -0.4602586663114104,
+    -0.11471081838742773
+   ],
+   "relative": true,
+   "pairs": 10,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "input_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 10 of 10 cases."
+  },
+  {
+   "metric": "output_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 10 of 10 cases."
+  },
+  {
+   "metric": "estimated_cost_usd",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": null,
+   "relative": true,
+   "pairs": 10,
+   "explanation": "Both are zero."
+  }
+ ],
+ "success_test": {
+  "lost": 4,
+  "gained": 0,
+  "p_value": 0.125
+ },
+ "config_changes": [
+  {
+   "path": "retry.max_attempts",
+   "change": "changed",
+   "baseline": 2,
+   "candidate": 1
+  }
+ ],
+ "regressed_cases": [
+  {
+   "case_id": "au-002",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "task_outcome",
+    "tool_selection"
+   ]
+  },
+  {
+   "case_id": "au-005",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "task_outcome"
+   ]
+  },
+  {
+   "case_id": "au-006",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "task_outcome",
+    "tool_selection"
+   ]
+  },
+  {
+   "case_id": "au-010",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "task_outcome",
+    "tool_selection"
+   ]
+  }
+ ],
+ "improved_cases": []
+}

@@ -1,0 +1,247 @@
+{
+ "gate_id": "gate-27f53932f385",
+ "created_at": "2026-12-29T14:27:10+00:00",
+ "gate": {
+  "name": "pull-request",
+  "version": "1.0.0",
+  "hash": "2d20cfaa59e0fd0a"
+ },
+ "passed": true,
+ "exit_code": 0,
+ "candidate": {
+  "run_id": "run-20261229-142705-1ec980",
+  "agent": "automation-agent",
+  "version": "1.1.0"
+ },
+ "baseline": {
+  "run_id": "run-20261229-142705-a4ea5a",
+  "agent": "automation-agent",
+  "version": "1.0.0"
+ },
+ "criteria": [
+  {
+   "id": "task_success_rate:min",
+   "metric": "task_success_rate",
+   "type": "min",
+   "limit": 0.9,
+   "actual": 1.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 1; needs at least 0.9."
+  },
+  {
+   "id": "task_success_rate:max_regression",
+   "metric": "task_success_rate",
+   "type": "max_regression",
+   "limit": 0.05,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "id": "mean_score:max_regression",
+   "metric": "mean_score",
+   "type": "max_regression",
+   "limit": 0.05,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "id": "error_rate:max",
+   "metric": "error_rate",
+   "type": "max",
+   "limit": 0.02,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0.02."
+  },
+  {
+   "id": "estimated_cost_usd:max",
+   "metric": "estimated_cost_usd",
+   "type": "max",
+   "limit": 0.0,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0."
+  },
+  {
+   "id": "latency_p95_ms:max_regression",
+   "metric": "latency_p95_ms",
+   "type": "max_regression",
+   "limit": 0.5,
+   "actual": 0.051094596248112925,
+   "required": false,
+   "status": "pass",
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  }
+ ],
+ "comparison": {
+  "comparison_id": "cmp-b0b428a30169",
+  "created_at": "2026-12-29T14:27:08+00:00",
+  "baseline": {
+   "run_id": "run-20261229-142705-a4ea5a",
+   "agent": "automation-agent",
+   "version": "1.0.0",
+   "hash": "c8b0c34c0929c6d0",
+   "suite": "automation",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "candidate": {
+   "run_id": "run-20261229-142705-1ec980",
+   "agent": "automation-agent",
+   "version": "1.1.0",
+   "hash": "a899cf9b203f0532",
+   "suite": "automation",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "valid": true,
+  "invalid_reasons": [],
+  "notes": [],
+  "overall": "acceptable_variation",
+  "metrics": [
+   {
+    "metric": "task_success_rate",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 10,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "mean_score",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 10,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "tool_selection_accuracy",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 10,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "error_rate",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 10,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "latency_p50_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 22.449499956564978,
+    "candidate": 22.93015000759624,
+    "worsening": 0.021410278712720443,
+    "interval": [
+     0.008414443161737109,
+     0.2904964510394055
+    ],
+    "relative": true,
+    "pairs": 10,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "latency_p95_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 30.775954993441694,
+    "candidate": 32.34843998798169,
+    "worsening": 0.051094596248112925,
+    "interval": [
+     -0.0207467151724963,
+     0.15418855170868026
+    ],
+    "relative": true,
+    "pairs": 10,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "input_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 10 of 10 cases."
+   },
+   {
+    "metric": "output_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 10 of 10 cases."
+   },
+   {
+    "metric": "estimated_cost_usd",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": null,
+    "relative": true,
+    "pairs": 10,
+    "explanation": "Both are zero."
+   }
+  ],
+  "success_test": {
+   "lost": 0,
+   "gained": 0,
+   "p_value": 1.0
+  },
+  "config_changes": [
+   {
+    "path": "retry.max_attempts",
+    "change": "changed",
+    "baseline": 2,
+    "candidate": 3
+   }
+  ],
+  "regressed_cases": [],
+  "improved_cases": []
+ },
+ "summary": "All 5 required criteria passed.",
+ "source": "local"
+}

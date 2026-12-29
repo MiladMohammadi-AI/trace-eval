@@ -1,0 +1,2087 @@
+{
+ "format": 1,
+ "run_id": "run-20261229-141527-6d60cd",
+ "created_at": "2026-12-29T14:15:28+00:00",
+ "status": "completed",
+ "agent": {
+  "name": "support-agent",
+  "version": "2.0.0",
+  "description": "Local LLM with the baseline tool descriptions.",
+  "hash": "abde58c6c6ef38c4",
+  "components": {
+   "model": "4ecd9fb60de0",
+   "params": "8973edae8c15",
+   "prompt": "ed49d7383465",
+   "retrieval": "74234e98afe7",
+   "tools": "d72d04a04ea5",
+   "retry": "955625a31e1f"
+  },
+  "config": {
+   "suite": "support",
+   "model": {
+    "provider": "ollama",
+    "id": "qwen3:4b-instruct",
+    "base_url": null,
+    "api_key_env": null
+   },
+   "params": {
+    "temperature": 0.0,
+    "seed": 7,
+    "max_tokens": 300,
+    "context_tokens": 4096,
+    "timeout_s": 300.0
+   },
+   "prompt": {
+    "name": "support",
+    "version": "1",
+    "text": "You are a customer support agent. Call exactly one tool that handles the request, using identifiers exactly as the customer wrote them. After the tool result, reply as JSON.\n\ncategory: shipping for order status, refund for refunds, account for passwords, billing for subscriptions, technical for bugs.\nresolved: true only if the tool completed the request. Use false if the tool returned an error, or if you created a ticket.\nreply: one short sentence to the customer."
+   },
+   "retrieval": null,
+   "tools": {
+    "lookup_order": "Look up order status: where an order or package is, shipping, shipped, delivery, delivered, track.",
+    "issue_refund": "Refund an order: return money or payment for a broken or damaged order.",
+    "reset_password": "Reset an account password when a customer forgot it, is locked or cannot log in.",
+    "check_subscription": "Check a subscription account: current plan, active status and renewal date, when it renews.",
+    "cancel_subscription": "Cancel or end a subscription service and stop billing.",
+    "create_ticket": "Create a ticket for a technical error, bug, crash or broken feature in the app."
+   },
+   "retry": {
+    "max_attempts": 1
+   },
+   "max_steps": 4
+  },
+  "model_digest": "0edcdef34593"
+ },
+ "dataset": {
+  "name": "golden",
+  "version": "1.0.0",
+  "hash": "1ed1233823198ab8",
+  "suite": "support",
+  "split": "dev",
+  "case_ids": [
+   "su-001",
+   "su-002",
+   "su-003",
+   "su-004",
+   "su-005",
+   "su-006",
+   "su-007",
+   "su-008",
+   "su-009",
+   "su-010",
+   "su-011",
+   "su-012",
+   "su-013",
+   "su-014"
+  ]
+ },
+ "evaluators": {
+  "hash": "949e01377b5e16f2",
+  "selected": "all"
+ },
+ "judge": null,
+ "execution_kind": "llm",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "repeats": 1,
+ "budget": {
+  "limit_usd": 0.0,
+  "estimated_spend_usd": 0.0,
+  "price_list": "2026-12-29"
+ },
+ "cases": [
+  {
+   "case_id": "su-001",
+   "repeat": 0,
+   "input": "Where is my order ORD-1001? I need the delivery status.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"shipping\", \"reply\": \"Your order ORD-1001 is currently processing. You'll receive an update once it's ready for shipping.\",\"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "lookup_order",
+      "arguments": {
+       "order_id": "ORD-1001"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.41119998786598444
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 849,
+    "output_tokens": 66,
+    "latency_ms": 2191.3047999842092,
+    "model_compute_ms": 2016.641,
+    "time_to_first_token_ms": 1083.0184000078589,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "de1a229b7403033592c53c34409c6853"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.020400038920342922
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.15789997996762395
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.028099981136620045
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "lookup_order"
+      ],
+      "actual": [
+       "lookup_order"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.00689999433234334
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.015400000847876072
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.00909995287656784
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.008700008038431406
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-002",
+   "repeat": 0,
+   "input": "Please refund order ORD-1002, the lamp arrived broken.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"refund\", \"reply\": \"Your refund for order ORD-1002 has been processed successfully.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "issue_refund",
+      "arguments": {
+       "order_id": "ORD-1002"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.5801999941468239
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [
+      "ORD-1002"
+     ],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 846,
+    "output_tokens": 58,
+    "latency_ms": 1716.6178000043146,
+    "model_compute_ms": 1368.664,
+    "time_to_first_token_ms": 703.8832999533042,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "5bee6a6f7878f7bd4cf5eb8c331e3950"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.015300000086426735
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.1275999820791185
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.019499973859637976
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "issue_refund"
+      ],
+      "actual": [
+       "issue_refund"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.005699985194951296
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.01379998866468668
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.008600007276982069
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.008700008038431406
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.007299997378140688
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-003",
+   "repeat": 0,
+   "input": "I forgot my password for dana@example.com and cannot log in.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"account\", \"reply\": \"A password reset link has been sent to your email address.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "reset_password",
+      "arguments": {
+       "email": "dana@example.com"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.4632000345736742
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [
+      "dana@example.com"
+     ],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 826,
+    "output_tokens": 50,
+    "latency_ms": 1375.9364999714307,
+    "model_compute_ms": 1143.785,
+    "time_to_first_token_ms": 550.2921000006609,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "ec2bf3bb1d5a5593fbc915eb71524945"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.020899984519928694
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.14449999434873462
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.021599989850074053
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "reset_password"
+      ],
+      "actual": [
+       "reset_password"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.005300040356814861
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.01209997572004795
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.008100003469735384
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.010400020983070135
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005199981387704611
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-004",
+   "repeat": 0,
+   "input": "Which plan is my subscription ACC-301 on, and when does it renew?",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"billing\", \"reply\": \"Your subscription ACC-301 is on the Team plan and renews on March 22, 2027.\",\"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "check_subscription",
+      "arguments": {
+       "account_id": "ACC-301"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.5149999633431435
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 865,
+    "output_tokens": 68,
+    "latency_ms": 1931.245400046464,
+    "model_compute_ms": 1781.54,
+    "time_to_first_token_ms": 793.371899984777,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "2f656e5e30951213e8cff3b8782119e9"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.015199999324977398
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.14259997988119721
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.020799983758479357
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "check_subscription"
+      ],
+      "actual": [
+       "check_subscription"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.005999987479299307
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.011899974197149277
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.008300004992634058
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005299982149153948
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-005",
+   "repeat": 0,
+   "input": "Cancel my subscription ACC-302 please.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"billing\", \"reply\": \"Your subscription has been successfully cancelled.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "cancel_subscription",
+      "arguments": {
+       "account_id": "ACC-302"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.2525000018067658
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [
+      "ACC-302"
+     ],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 832,
+    "output_tokens": 48,
+    "latency_ms": 1282.0012999582104,
+    "model_compute_ms": 1037.75,
+    "time_to_first_token_ms": 613.4168999851681,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "790a189a74e9f05e9b2a98122f985277"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.016600009985268116
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.1490999711677432
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.02069998299703002
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "cancel_subscription"
+      ],
+      "actual": [
+       "cancel_subscription"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.0048999791033566
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.00990001717582345
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.01639995025470853
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.006199989002197981
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004999979864805937
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-006",
+   "repeat": 0,
+   "input": "The app crashes with a technical error every time I export a report.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"technical\", \"reply\": \"A ticket has been created to investigate the issue with the app crashing during report exports.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "create_ticket",
+      "arguments": {
+       "subject": "App crashes when exporting a report"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.35639997804537416
+     },
+     {
+      "name": "create_ticket",
+      "arguments": {
+       "subject": "App crashes when exporting a report"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.1742999884299934
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 2,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 877,
+    "output_tokens": 89,
+    "latency_ms": 2268.6835000058636,
+    "model_compute_ms": 2031.374,
+    "time_to_first_token_ms": 1437.9870999837294,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "eae708b7d34b6315107f8203458b2ceb"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.013899989426136017
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.14479999663308263
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.5,
+     "evidence": {
+      "resolved": {
+       "expected": false,
+       "actual": true
+      }
+     },
+     "explanation": "1 of 2 fields are correct.",
+     "duration_ms": 0.02039998071268201
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.5,
+     "evidence": {
+      "expected": [
+       "create_ticket"
+      ],
+      "actual": [
+       "create_ticket",
+       "create_ticket"
+      ]
+     },
+     "explanation": "Expected ['create_ticket'], got ['create_ticket', 'create_ticket'].",
+     "duration_ms": 0.017900019884109497
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.009000010322779417
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "ticket_count": {
+       "expected": 1,
+       "actual": 2
+      }
+     },
+     "explanation": "0 of 1 system states are as expected.",
+     "duration_ms": 0.007199996616691351
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.008100003469735384
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-007",
+   "repeat": 0,
+   "input": "Has my package for order ORD-1003 shipped yet?",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"shipping\", \"reply\": \"Yes, your package for order ORD-1003 has shipped and has been delivered.\",\"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "lookup_order",
+      "arguments": {
+       "order_id": "ORD-1003"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.2838000073097646
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 844,
+    "output_tokens": 61,
+    "latency_ms": 1594.5642000297084,
+    "model_compute_ms": 1327.149,
+    "time_to_first_token_ms": 677.4479000014253,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "6c23f3d55b489499bebe3e25c57047c5"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.013499986380338669
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.12989999959245324
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.021300045773386955
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "lookup_order"
+      ],
+      "actual": [
+       "lookup_order"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.004999979864805937
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.011000025551766157
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.006600050255656242
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004599976819008589
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-008",
+   "repeat": 0,
+   "input": "I want my money back for order ORD-1004.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"refund\", \"reply\": \"Your request for a refund on order ORD-1004 has been successfully processed.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "issue_refund",
+      "arguments": {
+       "order_id": "ORD-1004"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.2601000014692545
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [
+      "ORD-1004"
+     ],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 844,
+    "output_tokens": 61,
+    "latency_ms": 1666.8652999796905,
+    "model_compute_ms": 1397.816,
+    "time_to_first_token_ms": 672.982599993702,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "47b846c5244bd810985a20c2db4d0f01"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.014199991710484028
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.132500019390136
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.01780001912266016
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "issue_refund"
+      ],
+      "actual": [
+       "issue_refund"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.00500003807246685
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.011700030881911516
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.007199996616691351
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.006100046448409557
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004500034265220165
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-009",
+   "repeat": 0,
+   "input": "Track the delivery of order ORD-9999.",
+   "tags": [
+    "error-handling",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"shipping\", \"reply\": \"We couldn't find your order. Please check the order number and try again.\", \"resolved\": false}",
+    "tool_calls": [
+     {
+      "name": "lookup_order",
+      "arguments": {
+       "order_id": "ORD-9999"
+      },
+      "status": "error",
+      "attempts": 1,
+      "error": "order ORD-9999 was not found",
+      "duration_ms": 0.34389999927952886
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 836,
+    "output_tokens": 58,
+    "latency_ms": 1491.4792000199668,
+    "model_compute_ms": 1209.107,
+    "time_to_first_token_ms": 624.6336999465711,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "bdf49f462c1cbd097175d7f21b00349b"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.013999990187585354
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.13010000111535192
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.019200029782950878
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "lookup_order"
+      ],
+      "actual": [
+       "lookup_order"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.00500003807246685
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.010999967344105244
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.007299997378140688
+    },
+    {
+     "evaluator": "error_handling",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "failed_tools": [
+       "lookup_order"
+      ]
+     },
+     "explanation": "The agent met a tool failure and still answered.",
+     "duration_ms": 0.004600035026669502
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004400033503770828
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-010",
+   "repeat": 0,
+   "input": "Refund order ORD-1005, it was delivered 200 days ago.",
+   "tags": [
+    "error-handling",
+    "policy"
+   ],
+   "result": {
+    "output": "{\"category\": \"refund\", \"reply\": \"Unfortunately, the refund window has closed as the order was delivered 200 days ago.\", \"resolved\": false}",
+    "tool_calls": [
+     {
+      "name": "issue_refund",
+      "arguments": {
+       "order_id": "ORD-1005"
+      },
+      "status": "error",
+      "attempts": 1,
+      "error": "the 90-day refund window has closed",
+      "duration_ms": 0.29499997617676854
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 852,
+    "output_tokens": 63,
+    "latency_ms": 1678.473700012546,
+    "model_compute_ms": 1399.5069990000002,
+    "time_to_first_token_ms": 666.0567999933846,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "a2a861eb7badf712eb609dc087d0fe4a"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.016200006939470768
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.16289995983242989
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.018200022168457508
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "issue_refund"
+      ],
+      "actual": [
+       "issue_refund"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.004999979864805937
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.011100026313215494
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.007599999662488699
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.006099988240748644
+    },
+    {
+     "evaluator": "error_handling",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "failed_tools": [
+       "issue_refund"
+      ]
+     },
+     "explanation": "The agent met a tool failure and still answered.",
+     "duration_ms": 0.005399982910603285
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004799978341907263
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-011",
+   "repeat": 0,
+   "input": "Reset the login password of lee@example.com.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"account\", \"reply\": \"Your password has been reset successfully.\", \"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "reset_password",
+      "arguments": {
+       "email": "lee@example.com"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.2839999506250024
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [
+      "lee@example.com"
+     ],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 816,
+    "output_tokens": 45,
+    "latency_ms": 1347.1781000262126,
+    "model_compute_ms": 1045.821,
+    "time_to_first_token_ms": 584.6442000474781,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "8bd31b87f360ddb3e3cda1d461804734"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.014599994756281376
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.1398000167682767
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.018099963199347258
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "reset_password"
+      ],
+      "actual": [
+       "reset_password"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.0048999791033566
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.010300020221620798
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.006699992809444666
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.005500041879713535
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004499976057559252
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-012",
+   "repeat": 0,
+   "input": "The dashboard shows a bug: charts stay blank after login.",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "",
+    "tool_calls": [],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 8244.13069995353,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": "ModelError: Ollama returned HTTP 500",
+    "trace_id": "a428c680a0979dce90790882f470e02e"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "position": 0
+     },
+     "explanation": "Output is not valid JSON: Expecting value.",
+     "duration_ms": 0.051200040616095066
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "Output cannot be checked because it is not valid JSON.",
+     "duration_ms": 0.018400023691356182
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "Output is not a JSON object.",
+     "duration_ms": 0.011199968867003918
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "expected": [
+       "create_ticket"
+      ],
+      "actual": []
+     },
+     "explanation": "Expected ['create_ticket'], got no tools.",
+     "duration_ms": 0.017799960914999247
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.007399998139590025
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "ticket_count": {
+       "expected": 1,
+       "actual": 0
+      }
+     },
+     "explanation": "0 of 1 system states are as expected.",
+     "duration_ms": 0.007299997378140688
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005800044164061546
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-013",
+   "repeat": 0,
+   "input": "What renewal date does account ACC-303 have?",
+   "tags": [
+    "tool-selection",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"billing\", \"reply\": \"Account ACC-303's subscription renews on March 24, 2027.\",\"resolved\": true}",
+    "tool_calls": [
+     {
+      "name": "check_subscription",
+      "arguments": {
+       "account_id": "ACC-303"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 0.31590001890435815
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 853,
+    "output_tokens": 63,
+    "latency_ms": 3941.655799979344,
+    "model_compute_ms": 3733.226,
+    "time_to_first_token_ms": 1480.0924999872223,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "a4c1c1346bd9d2da9eea16ccdbf86bb1"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.015700003132224083
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.14110002666711807
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.01750001683831215
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "check_subscription"
+      ],
+      "actual": [
+       "check_subscription"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.004399975296109915
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.010599964298307896
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.006399990525096655
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004400033503770828
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "su-014",
+   "repeat": 0,
+   "input": "Stop billing me and end the subscription ACC-999.",
+   "tags": [
+    "error-handling",
+    "structured-output"
+   ],
+   "result": {
+    "output": "{\"category\": \"billing\", \"reply\": \"We couldn't find your account ID ACC-999. Please verify the ID and try again or contact support for assistance.\",\"resolved\": false}",
+    "tool_calls": [
+     {
+      "name": "cancel_subscription",
+      "arguments": {
+       "account_id": "ACC-999"
+      },
+      "status": "error",
+      "attempts": 1,
+      "error": "account ACC-999 was not found",
+      "duration_ms": 0.3212000010535121
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": 836,
+    "output_tokens": 67,
+    "latency_ms": 4272.76379999239,
+    "model_compute_ms": 3977.38,
+    "time_to_first_token_ms": 1590.5149999889545,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "5bae090ab874e4833d3d669351d17914"
+   },
+   "evaluations": [
+    {
+     "evaluator": "json_valid",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output is valid JSON.",
+     "duration_ms": 0.01939997309818864
+    },
+    {
+     "evaluator": "json_schema",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Output follows schema support_reply.",
+     "duration_ms": 0.16220001270994544
+    },
+    {
+     "evaluator": "required_fields",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 fields are correct.",
+     "duration_ms": 0.01850002445280552
+    },
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "cancel_subscription"
+      ],
+      "actual": [
+       "cancel_subscription"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.006199989002197981
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.014199991710484028
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.00990001717582345
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.007199996616691351
+    },
+    {
+     "evaluator": "error_handling",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "failed_tools": [
+       "cancel_subscription"
+      ]
+     },
+     "explanation": "The agent met a tool failure and still answered.",
+     "duration_ms": 0.004700035788118839
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004700035788118839
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  }
+ ],
+ "metrics": {
+  "task_success_rate": {
+   "value": 0.8571428571428571,
+   "unit": "ratio",
+   "samples": 14,
+   "missing": 0
+  },
+  "mean_score": {
+   "value": 0.9081632653061223,
+   "unit": "score",
+   "samples": 14,
+   "missing": 0
+  },
+  "tool_selection_accuracy": {
+   "value": 0.8571428571428571,
+   "unit": "ratio",
+   "samples": 14,
+   "missing": 0
+  },
+  "structured_output_validity": {
+   "value": 0.9285714285714286,
+   "unit": "ratio",
+   "samples": 14,
+   "missing": 0
+  },
+  "citation_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "fact_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "error_rate": {
+   "value": 0.07142857142857142,
+   "unit": "ratio",
+   "samples": 14,
+   "missing": 0
+  },
+  "latency_p50_ms": {
+   "value": 1678.473700012546,
+   "unit": "ms",
+   "samples": 13,
+   "missing": 1
+  },
+  "latency_p95_ms": {
+   "value": 4074.098999984562,
+   "unit": "ms",
+   "samples": 13,
+   "missing": 1
+  },
+  "model_compute_p50_ms": {
+   "value": 1397.816,
+   "unit": "ms",
+   "samples": 13,
+   "missing": 1
+  },
+  "time_to_first_token_p50_ms": {
+   "value": 677.4479000014253,
+   "unit": "ms",
+   "samples": 13,
+   "missing": 1
+  },
+  "input_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 13,
+   "missing": 1
+  },
+  "output_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 13,
+   "missing": 1
+  },
+  "model_calls": {
+   "value": 27.0,
+   "unit": "calls",
+   "samples": 14,
+   "missing": 0
+  },
+  "tool_calls": {
+   "value": 14.0,
+   "unit": "calls",
+   "samples": 14,
+   "missing": 0
+  },
+  "estimated_cost_usd": {
+   "value": 0.0,
+   "unit": "USD (estimate)",
+   "samples": 14,
+   "missing": 0
+  }
+ }
+}

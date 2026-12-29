@@ -1,0 +1,271 @@
+{
+ "gate_id": "gate-ad14a702f932",
+ "created_at": "2026-12-29T14:26:58+00:00",
+ "gate": {
+  "name": "structured-output",
+  "version": "1.0.0",
+  "hash": "f29351a157cfa62e"
+ },
+ "passed": true,
+ "exit_code": 0,
+ "candidate": {
+  "run_id": "run-20261229-142648-703b33",
+  "agent": "support-agent",
+  "version": "1.1.0"
+ },
+ "baseline": {
+  "run_id": "run-20261229-142647-4f4cbf",
+  "agent": "support-agent",
+  "version": "1.0.0"
+ },
+ "criteria": [
+  {
+   "id": "task_success_rate:min",
+   "metric": "task_success_rate",
+   "type": "min",
+   "limit": 0.9,
+   "actual": 1.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 1; needs at least 0.9."
+  },
+  {
+   "id": "task_success_rate:max_regression",
+   "metric": "task_success_rate",
+   "type": "max_regression",
+   "limit": 0.05,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "id": "tool_selection_accuracy:min",
+   "metric": "tool_selection_accuracy",
+   "type": "min",
+   "limit": 0.95,
+   "actual": 1.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 1; needs at least 0.95."
+  },
+  {
+   "id": "structured_output_validity:min",
+   "metric": "structured_output_validity",
+   "type": "min",
+   "limit": 1.0,
+   "actual": 1.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 1; needs at least 1."
+  },
+  {
+   "id": "error_rate:max",
+   "metric": "error_rate",
+   "type": "max",
+   "limit": 0.02,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0.02."
+  },
+  {
+   "id": "estimated_cost_usd:max",
+   "metric": "estimated_cost_usd",
+   "type": "max",
+   "limit": 0.0,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0."
+  },
+  {
+   "id": "latency_p95_ms:max_regression",
+   "metric": "latency_p95_ms",
+   "type": "max_regression",
+   "limit": 0.5,
+   "actual": 0.018725196313185498,
+   "required": false,
+   "status": "pass",
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  }
+ ],
+ "comparison": {
+  "comparison_id": "cmp-245d725e97f4",
+  "created_at": "2026-12-29T14:26:50+00:00",
+  "baseline": {
+   "run_id": "run-20261229-142647-4f4cbf",
+   "agent": "support-agent",
+   "version": "1.0.0",
+   "hash": "5108140333ba1a2b",
+   "suite": "support",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "candidate": {
+   "run_id": "run-20261229-142648-703b33",
+   "agent": "support-agent",
+   "version": "1.1.0",
+   "hash": "9a6e30024ea7f218",
+   "suite": "support",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "valid": true,
+  "invalid_reasons": [],
+  "notes": [],
+  "overall": "acceptable_variation",
+  "metrics": [
+   {
+    "metric": "task_success_rate",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 14,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "mean_score",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 14,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "tool_selection_accuracy",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 14,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "structured_output_validity",
+    "outcome": "acceptable_variation",
+    "baseline": 1.0,
+    "candidate": 1.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 14,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "error_rate",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 14,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "latency_p50_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 1.5392000204883516,
+    "candidate": 1.6350499936379492,
+    "worsening": 0.062272590874308024,
+    "interval": [
+     -0.026446379237351818,
+     0.2227131266555498
+    ],
+    "relative": true,
+    "pairs": 14,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "latency_p95_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 2.195705016492866,
+    "candidate": 2.236820023972541,
+    "worsening": 0.018725196313185498,
+    "interval": [
+     -0.24496458922094325,
+     0.4357530036388029
+    ],
+    "relative": true,
+    "pairs": 14,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "input_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 14 of 14 cases."
+   },
+   {
+    "metric": "output_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 14 of 14 cases."
+   },
+   {
+    "metric": "estimated_cost_usd",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": null,
+    "relative": true,
+    "pairs": 14,
+    "explanation": "Both are zero."
+   }
+  ],
+  "success_test": {
+   "lost": 0,
+   "gained": 0,
+   "p_value": 1.0
+  },
+  "config_changes": [
+   {
+    "path": "tools.create_ticket",
+    "change": "changed",
+    "baseline": "Create a ticket for a technical error, bug, crash or broken feature in the app.",
+    "candidate": "Create a ticket for a technical error, bug, crash or broken feature in the app, such as when something fails or crashes."
+   }
+  ],
+  "regressed_cases": [],
+  "improved_cases": []
+ },
+ "summary": "All 6 required criteria passed.",
+ "source": "local"
+}

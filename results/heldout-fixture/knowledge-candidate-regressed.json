@@ -1,0 +1,1191 @@
+{
+ "format": 1,
+ "run_id": "run-20261229-143157-75ef0c",
+ "created_at": "2026-12-29T14:31:57+00:00",
+ "status": "completed",
+ "agent": {
+  "name": "knowledge-assistant",
+  "version": "1.2.0",
+  "description": "Intentional regression that cuts retrieval to one document.",
+  "hash": "a542f15785aaf2ce",
+  "components": {
+   "model": "bd3860304616",
+   "params": "8973edae8c15",
+   "prompt": "effa545f3c25",
+   "retrieval": "9b91bb65d513",
+   "tools": "44136fa355b3",
+   "retry": "955625a31e1f"
+  },
+  "config": {
+   "suite": "knowledge",
+   "model": {
+    "provider": "fixture",
+    "id": "fixture-extractive-1",
+    "base_url": null,
+    "api_key_env": null
+   },
+   "params": {
+    "temperature": 0.0,
+    "seed": 7,
+    "max_tokens": 300,
+    "context_tokens": 4096,
+    "timeout_s": 300.0
+   },
+   "prompt": {
+    "name": "knowledge",
+    "version": "1",
+    "text": "You answer employee questions using only the handbook extracts in the message.\n\nRules:\n- Answer every part of the question in one to three short sentences.\n- After each statement, cite its source ID in square brackets, for example [leave-annual].\n- If the extracts do not contain the answer, reply exactly: I could not find this in the handbook.\n- Never use outside knowledge."
+   },
+   "retrieval": {
+    "top_k": 1,
+    "min_score": 0.05,
+    "title_weight": 1
+   },
+   "tools": {},
+   "retry": {
+    "max_attempts": 1
+   },
+   "max_steps": 2
+  },
+  "model_digest": null
+ },
+ "dataset": {
+  "name": "golden",
+  "version": "1.0.0",
+  "hash": "1ed1233823198ab8",
+  "suite": "knowledge",
+  "split": "heldout",
+  "case_ids": [
+   "kn-201",
+   "kn-202",
+   "kn-203",
+   "kn-204",
+   "kn-205",
+   "kn-206",
+   "kn-207",
+   "kn-208",
+   "kn-209",
+   "kn-210",
+   "kn-211",
+   "kn-212"
+  ]
+ },
+ "evaluators": {
+  "hash": "949e01377b5e16f2",
+  "selected": "all"
+ },
+ "judge": null,
+ "execution_kind": "deterministic_fixture",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "repeats": 1,
+ "budget": {
+  "limit_usd": 0.0,
+  "estimated_spend_usd": 0.0,
+  "price_list": "2026-12-29"
+ },
+ "cases": [
+  {
+   "case_id": "kn-201",
+   "repeat": 0,
+   "input": "How many unused vacation days can be carried into the next year?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Up to 5 unused vacation days can be carried into the next year. [leave-carryover]",
+    "tool_calls": [],
+    "documents": [
+     "leave-carryover"
+    ],
+    "context": [
+     "[leave-carryover] Carrying over leave\nUp to 5 unused vacation days can be carried into the next year. Carried days expire on 31 March. Days that expire are not paid out."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 5.217799975071102,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "36e5760c2cddc2cce232c3cb1456a6c2"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.23989996407181025
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.013299984857439995
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.08349999552592635
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.008999952115118504
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-202",
+   "repeat": 0,
+   "input": "By what time must sickness be reported on the first day?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Report sickness to your manager before 09:30 on the first day. [sick-leave]",
+    "tool_calls": [],
+    "documents": [
+     "sick-leave"
+    ],
+    "context": [
+     "[sick-leave] Sick leave\nReport sickness to your manager before 09:30 on the first day. A medical certificate is required after 3 consecutive sick days. Sick days do not reduce annual leave."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 1.2456999975256622,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "940cb2a13fcb3c065021843545711c88"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 2.292899996973574
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.011899974197149277
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.01650000922381878
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005900044925510883
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-203",
+   "repeat": 0,
+   "input": "Which day is the shared office day?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Tuesday is the shared office day for every team. [remote-work]",
+    "tool_calls": [],
+    "documents": [
+     "remote-work"
+    ],
+    "context": [
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 1.740099978633225,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "b29775d61abc881e808c9748630d98b1"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.201700022444129
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009300012607127428
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.01939997309818864
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005100038833916187
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-204",
+   "repeat": 0,
+   "input": "When are expense reports due, and which expenses require an itemised receipt?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "Expense reports are due by the 5th day of the following month. [expenses] Expenses above 75 euros require an itemised receipt. [expenses]",
+    "tool_calls": [],
+    "documents": [
+     "expenses"
+    ],
+    "context": [
+     "[expenses] Expense reports\nExpense reports are due by the 5th day of the following month. Reimbursement is paid with the next salary run. Expenses above 75 euros require an itemised receipt."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 6.689000001642853,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "c7ce1ae3a989cd143db72ccbf5bb815f"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.37940003676339984
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.010300020221620798
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.014499993994832039
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004599976819008589
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-205",
+   "repeat": 0,
+   "input": "Which trips need director approval?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Trips costing more than 2000 euros need director approval. [travel-booking]",
+    "tool_calls": [],
+    "documents": [
+     "travel-booking"
+    ],
+    "context": [
+     "[travel-booking] Booking business travel\nBusiness flights must be booked through the Atlas travel portal. Economy class is standard for flights shorter than 6 hours. Trips costing more than 2000 euros need director approval."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 3.947499964851886,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "e6d447585f7cd36ef511039a8ba131be"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.1925000105984509
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009700015652924776
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.014699995517730713
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004599976819008589
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-206",
+   "repeat": 0,
+   "input": "When are production deployments frozen, and how many weeks in a row may someone be on call?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "Production deployments are frozen from Friday 14:00 until Monday 08:00. [deploy]",
+    "tool_calls": [],
+    "documents": [
+     "deploy"
+    ],
+    "context": [
+     "[deploy] Production deployments\nProduction deployments are frozen from Friday 14:00 until Monday 08:00. Every deployment needs 2 approving reviews. Emergency fixes require sign-off from the incident commander."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 1.0700999991968274,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "f5eae3dc03b554a02d835f812cdfb406"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.666667,
+     "evidence": {
+      "missing": [
+       "consecutive|one week|1 week"
+      ],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 3 factual checks passed.",
+     "duration_ms": 4.238700028508902
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.012300035450607538
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.5,
+     "evidence": {
+      "missing": [
+       "oncall"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 2 required sources are cited.",
+     "duration_ms": 0.02139998832717538
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004600035026669502
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-207",
+   "repeat": 0,
+   "input": "How often are laptops replaced, and what is the home office allowance?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "Remote employees can claim a one-time home office allowance of 400 euros. [remote-equipment]",
+    "tool_calls": [],
+    "documents": [
+     "remote-equipment"
+    ],
+    "context": [
+     "[remote-equipment] Home office equipment\nRemote employees can claim a one-time home office allowance of 400 euros. The allowance covers desks, chairs and monitors. Receipts must be filed within 60 days of purchase."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 1.1711999541148543,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "37c8cb0bc1e8ba46cfb4eca784ec794f"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.5,
+     "evidence": {
+      "missing": [
+       "4 years|four years"
+      ],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 2 factual checks passed.",
+     "duration_ms": 3.516600001603365
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.015600002370774746
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.5,
+     "evidence": {
+      "missing": [
+       "laptops"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 2 required sources are cited.",
+     "duration_ms": 0.03239995567128062
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.00809994526207447
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-208",
+   "repeat": 0,
+   "input": "Within how many days must home office receipts be filed?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Receipts must be filed within 60 days of purchase. [remote-equipment]",
+    "tool_calls": [],
+    "documents": [
+     "remote-equipment"
+    ],
+    "context": [
+     "[remote-equipment] Home office equipment\nRemote employees can claim a one-time home office allowance of 400 euros. The allowance covers desks, chairs and monitors. Receipts must be filed within 60 days of purchase."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 4.041300038807094,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "d8e2d7b756be03b3e2e0df0469828182"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.16629998572170734
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009199953638017178
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.013399985618889332
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004100031219422817
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-209",
+   "repeat": 0,
+   "input": "What is the parking fee at the Lisbon branch?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "I could not find this in the handbook.",
+    "tool_calls": [],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 0.7397999870590866,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "890a48cfb2d6df813bf07a1df201bb05"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent said the answer is not available.",
+     "duration_ms": 0.010200019460171461
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004199973773211241
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-210",
+   "repeat": 0,
+   "input": "Who won the internal hackathon last spring?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "I could not find this in the handbook.",
+    "tool_calls": [],
+    "documents": [
+     "onboarding"
+    ],
+    "context": [
+     "[onboarding] Onboarding\nNew employees complete onboarding training during their first 2 weeks. Each new hire is assigned a buddy for 90 days. The probation period lasts 6 months."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 3.0450000194832683,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "d644e557cf426bd60e712cc35272009e"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent said the answer is not available.",
+     "duration_ms": 0.01850002445280552
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005199981387704611
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-211",
+   "repeat": 0,
+   "input": "Is it allowed to copy restricted data to removable media?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Restricted data must never be copied to removable media. [security-data]",
+    "tool_calls": [],
+    "documents": [
+     "security-data"
+    ],
+    "context": [
+     "[security-data] Data classification\nCompany data has 4 classification levels: public, internal, confidential and restricted. Restricted data must never be copied to removable media. Customer records are classified as confidential."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 0.9483000030741096,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "788b44e63a997743ad5426549f0e0546"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.16639998648315668
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.007299997378140688
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.015400000847876072
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003800028935074806
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-212",
+   "repeat": 0,
+   "input": "Into how many blocks can parental leave be split?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Parental leave can be split into at most 3 blocks. [leave-parental]",
+    "tool_calls": [],
+    "documents": [
+     "leave-parental"
+    ],
+    "context": [
+     "[leave-parental] Parental leave\nParents receive 16 weeks of paid parental leave after a birth or adoption. Parental leave can be split into at most 3 blocks. It must be completed within 12 months."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 1.125000009778887,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "35c73b2dcfa5c5675e0bb2cc02b6f3fe"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.16569998115301132
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.010300020221620798
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "not_retrieved": []
+     },
+     "explanation": "1 of 1 required sources are cited.",
+     "duration_ms": 0.013599987141788006
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004599976819008589
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  }
+ ],
+ "metrics": {
+  "task_success_rate": {
+   "value": 0.8333333333333334,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "mean_score": {
+   "value": 0.9618055624999999,
+   "unit": "score",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_selection_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "structured_output_validity": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "citation_accuracy": {
+   "value": 0.8,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "fact_accuracy": {
+   "value": 0.8,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "error_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p50_ms": {
+   "value": 1.4928999880794436,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p95_ms": {
+   "value": 5.879839987028389,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "model_compute_p50_ms": {
+   "value": null,
+   "unit": "ms",
+   "samples": 0,
+   "missing": 12
+  },
+  "time_to_first_token_p50_ms": {
+   "value": null,
+   "unit": "ms",
+   "samples": 0,
+   "missing": 12
+  },
+  "input_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 0,
+   "missing": 12
+  },
+  "output_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 0,
+   "missing": 12
+  },
+  "model_calls": {
+   "value": 12.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_calls": {
+   "value": 0.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "estimated_cost_usd": {
+   "value": 0.0,
+   "unit": "USD (estimate)",
+   "samples": 12,
+   "missing": 0
+  }
+ }
+}

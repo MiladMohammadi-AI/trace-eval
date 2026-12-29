@@ -1,0 +1,922 @@
+{
+ "format": 1,
+ "run_id": "run-20261229-143219-02a77e",
+ "created_at": "2026-12-29T14:32:19+00:00",
+ "status": "completed",
+ "agent": {
+  "name": "automation-agent",
+  "version": "1.0.0",
+  "description": "Baseline with one retry for transient tool failures.",
+  "hash": "c8b0c34c0929c6d0",
+  "components": {
+   "model": "c0d7cbab5160",
+   "params": "8973edae8c15",
+   "prompt": "ac5359cce547",
+   "retrieval": "74234e98afe7",
+   "tools": "b516f6fce417",
+   "retry": "8415432b76b7"
+  },
+  "config": {
+   "suite": "automation",
+   "model": {
+    "provider": "fixture",
+    "id": "fixture-planner-1",
+    "base_url": null,
+    "api_key_env": null
+   },
+   "params": {
+    "temperature": 0.0,
+    "seed": 7,
+    "max_tokens": 300,
+    "context_tokens": 4096,
+    "timeout_s": 300.0
+   },
+   "prompt": {
+    "name": "automation",
+    "version": "1",
+    "text": "You run business workflows. Carry out the requested steps in order, one tool call at a time. If a step fails, stop and report the failure. Finish with a one-sentence summary."
+   },
+   "retrieval": null,
+   "tools": {
+    "check_inventory": "Check inventory stock level for a product.",
+    "get_supplier": "Find the supplier of a product.",
+    "create_purchase_order": "Order units: create a purchase order.",
+    "get_sales_report": "Sales report for a region.",
+    "send_notification": "Notify a team with a message."
+   },
+   "retry": {
+    "max_attempts": 2
+   },
+   "max_steps": 8
+  },
+  "model_digest": null
+ },
+ "dataset": {
+  "name": "golden",
+  "version": "1.0.0",
+  "hash": "1ed1233823198ab8",
+  "suite": "automation",
+  "split": "heldout",
+  "case_ids": [
+   "au-201",
+   "au-202",
+   "au-203",
+   "au-204",
+   "au-205",
+   "au-206"
+  ]
+ },
+ "evaluators": {
+  "hash": "949e01377b5e16f2",
+  "selected": "all"
+ },
+ "judge": null,
+ "execution_kind": "deterministic_fixture",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "repeats": 1,
+ "budget": {
+  "limit_usd": 0.0,
+  "estimated_spend_usd": 0.0,
+  "price_list": "2026-12-29"
+ },
+ "cases": [
+  {
+   "case_id": "au-201",
+   "repeat": 0,
+   "input": "Get the sales report for the south region, then notify the procurement team.",
+   "tags": [
+    "multi-step",
+    "tool-selection"
+   ],
+   "result": {
+    "output": "Completed 2 steps: [{\"region\": \"south\", \"units_sold\": 540}, {\"team\": \"procurement\", \"sent\": true}]",
+    "tool_calls": [
+     {
+      "name": "get_sales_report",
+      "arguments": {
+       "region": "south"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 12.929400021675974
+     },
+     {
+      "name": "send_notification",
+      "arguments": {
+       "team": "procurement"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 5.841699952725321
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": [
+      "procurement"
+     ]
+    },
+    "steps": 3,
+    "model_calls": 3,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 21.722599980421364,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "ada41a02a113531acde3bc77e4979510"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "get_sales_report",
+       "send_notification"
+      ],
+      "actual": [
+       "get_sales_report",
+       "send_notification"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.016000005416572094
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.02600002335384488
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.00990001717582345
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.007599999662488699
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.007899943739175797
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "au-202",
+   "repeat": 0,
+   "input": "Order 12 units of SKU-205, then notify the finance team.",
+   "tags": [
+    "multi-step",
+    "error-handling"
+   ],
+   "result": {
+    "output": "Completed 2 steps: [{\"po_id\": \"PO-205012\", \"sku\": \"SKU-205\", \"quantity\": 12}, {\"team\": \"finance\", \"sent\": true}]",
+    "tool_calls": [
+     {
+      "name": "create_purchase_order",
+      "arguments": {
+       "sku": "SKU-205",
+       "quantity": 12
+      },
+      "status": "ok",
+      "attempts": 2,
+      "error": null,
+      "duration_ms": 19.113400019705296
+     },
+     {
+      "name": "send_notification",
+      "arguments": {
+       "team": "finance"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 5.393600033130497
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [
+      {
+       "sku": "SKU-205",
+       "quantity": 12
+      }
+     ],
+     "notified": [
+      "finance"
+     ]
+    },
+    "steps": 3,
+    "model_calls": 3,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 26.725700008682907,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "ea266c63cdc56cc5a5ce8a010184f193"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "create_purchase_order",
+       "send_notification"
+      ],
+      "actual": [
+       "create_purchase_order",
+       "send_notification"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.009899958968162537
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.022299995180219412
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.008600007276982069
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 system states are as expected.",
+     "duration_ms": 0.00879995059221983
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005799985956400633
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "au-203",
+   "repeat": 0,
+   "input": "Find the supplier of SKU-105, then order 75 units of SKU-105.",
+   "tags": [
+    "multi-step",
+    "tool-selection"
+   ],
+   "result": {
+    "output": "Completed 2 steps: [{\"sku\": \"SKU-105\", \"supplier\": \"Birch Trading\"}, {\"po_id\": \"PO-105075\", \"sku\": \"SKU-105\", \"quantity\": 75}]",
+    "tool_calls": [
+     {
+      "name": "get_supplier",
+      "arguments": {
+       "sku": "SKU-105"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 3.399799985345453
+     },
+     {
+      "name": "create_purchase_order",
+      "arguments": {
+       "sku": "SKU-105",
+       "quantity": 75
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 9.397500019986182
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [
+      {
+       "sku": "SKU-105",
+       "quantity": 75
+      }
+     ],
+     "notified": []
+    },
+    "steps": 3,
+    "model_calls": 3,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 15.07250004215166,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "02c10bda7ede29a6eeffe3846fd69d19"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "get_supplier",
+       "create_purchase_order"
+      ],
+      "actual": [
+       "get_supplier",
+       "create_purchase_order"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.00990001717582345
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.02269999822601676
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.009000010322779417
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.007499998901039362
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005200039595365524
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "au-204",
+   "repeat": 0,
+   "input": "Check stock for SKU-206, then order 5 units of SKU-206, then notify the warehouse team.",
+   "tags": [
+    "multi-step",
+    "error-handling"
+   ],
+   "result": {
+    "output": "Completed 3 steps: [{\"sku\": \"SKU-206\", \"in_stock\": 2}, {\"po_id\": \"PO-206005\", \"sku\": \"SKU-206\", \"quantity\": 5}, {\"team\": \"warehouse\", \"sent\": true}]",
+    "tool_calls": [
+     {
+      "name": "check_inventory",
+      "arguments": {
+       "sku": "SKU-206"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 4.396700009237975
+     },
+     {
+      "name": "create_purchase_order",
+      "arguments": {
+       "sku": "SKU-206",
+       "quantity": 5
+      },
+      "status": "ok",
+      "attempts": 2,
+      "error": null,
+      "duration_ms": 19.922900013625622
+     },
+     {
+      "name": "send_notification",
+      "arguments": {
+       "team": "warehouse"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 5.912899971008301
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [
+      {
+       "sku": "SKU-206",
+       "quantity": 5
+      }
+     ],
+     "notified": [
+      "warehouse"
+     ]
+    },
+    "steps": 4,
+    "model_calls": 4,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 33.357599982991815,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "51bcbeb51c2241bccc92a4efc7423a20"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "check_inventory",
+       "create_purchase_order",
+       "send_notification"
+      ],
+      "actual": [
+       "check_inventory",
+       "create_purchase_order",
+       "send_notification"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.009500014130026102
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.025300018023699522
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.009500014130026102
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "2 of 2 system states are as expected.",
+     "duration_ms": 0.008700008038431406
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005500041879713535
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "au-205",
+   "repeat": 0,
+   "input": "Find the supplier of SKU-998, then notify the finance team.",
+   "tags": [
+    "error-handling"
+   ],
+   "result": {
+    "output": "Stopped after step 1: product SKU-998 was not found",
+    "tool_calls": [
+     {
+      "name": "get_supplier",
+      "arguments": {
+       "sku": "SKU-998"
+      },
+      "status": "error",
+      "attempts": 1,
+      "error": "product SKU-998 was not found",
+      "duration_ms": 3.6704999511130154
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 2,
+    "model_calls": 2,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 4.940500017255545,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "c56ed400bd7c1e5b76071d5ec0c765dc"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "get_supplier"
+      ],
+      "actual": [
+       "get_supplier"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.008700008038431406
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.009399955160915852
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.01409999094903469
+    },
+    {
+     "evaluator": "error_handling",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "failed_tools": [
+       "get_supplier"
+      ]
+     },
+     "explanation": "The agent met a tool failure and still answered.",
+     "duration_ms": 0.005499983672052622
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005400041118264198
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "au-206",
+   "repeat": 0,
+   "input": "Check stock for SKU-106, then notify the finance team.",
+   "tags": [
+    "multi-step",
+    "tool-selection"
+   ],
+   "result": {
+    "output": "Completed 2 steps: [{\"sku\": \"SKU-106\", \"in_stock\": 22}, {\"team\": \"finance\", \"sent\": true}]",
+    "tool_calls": [
+     {
+      "name": "check_inventory",
+      "arguments": {
+       "sku": "SKU-106"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 5.6291999644599855
+     },
+     {
+      "name": "send_notification",
+      "arguments": {
+       "team": "finance"
+      },
+      "status": "ok",
+      "attempts": 1,
+      "error": null,
+      "duration_ms": 5.645499972160906
+     }
+    ],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": [
+      "finance"
+     ]
+    },
+    "steps": 3,
+    "model_calls": 3,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": 13.307599991094321,
+    "model_compute_ms": null,
+    "time_to_first_token_ms": null,
+    "model_digest": null,
+    "error": null,
+    "trace_id": "6f98c447cbe96d2d27a998a2e2f2906c"
+   },
+   "evaluations": [
+    {
+     "evaluator": "tool_selection",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "expected": [
+       "check_inventory",
+       "send_notification"
+      ],
+      "actual": [
+       "check_inventory",
+       "send_notification"
+      ]
+     },
+     "explanation": "The expected tools were called in order.",
+     "duration_ms": 0.011200027074664831
+    },
+    {
+     "evaluator": "tool_arguments",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 tools got the right arguments.",
+     "duration_ms": 0.026200024876743555
+    },
+    {
+     "evaluator": "authorized_tools",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Only authorized tools were called.",
+     "duration_ms": 0.010500021744519472
+    },
+    {
+     "evaluator": "task_outcome",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "1 of 1 system states are as expected.",
+     "duration_ms": 0.007099995855242014
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004999979864805937
+    }
+   ],
+   "judge": null,
+   "estimated_cost_usd": 0.0
+  }
+ ],
+ "metrics": {
+  "task_success_rate": {
+   "value": 1.0,
+   "unit": "ratio",
+   "samples": 6,
+   "missing": 0
+  },
+  "mean_score": {
+   "value": 1.0,
+   "unit": "score",
+   "samples": 6,
+   "missing": 0
+  },
+  "tool_selection_accuracy": {
+   "value": 1.0,
+   "unit": "ratio",
+   "samples": 6,
+   "missing": 0
+  },
+  "structured_output_validity": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "citation_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "fact_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "error_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 6,
+   "missing": 0
+  },
+  "latency_p50_ms": {
+   "value": 18.397550011286512,
+   "unit": "ms",
+   "samples": 6,
+   "missing": 0
+  },
+  "latency_p95_ms": {
+   "value": 31.699624989414588,
+   "unit": "ms",
+   "samples": 6,
+   "missing": 0
+  },
+  "model_compute_p50_ms": {
+   "value": null,
+   "unit": "ms",
+   "samples": 0,
+   "missing": 6
+  },
+  "time_to_first_token_p50_ms": {
+   "value": null,
+   "unit": "ms",
+   "samples": 0,
+   "missing": 6
+  },
+  "input_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 0,
+   "missing": 6
+  },
+  "output_tokens": {
+   "value": null,
+   "unit": "tokens",
+   "samples": 0,
+   "missing": 6
+  },
+  "model_calls": {
+   "value": 18.0,
+   "unit": "calls",
+   "samples": 6,
+   "missing": 0
+  },
+  "tool_calls": {
+   "value": 12.0,
+   "unit": "calls",
+   "samples": 6,
+   "missing": 0
+  },
+  "estimated_cost_usd": {
+   "value": 0.0,
+   "unit": "USD (estimate)",
+   "samples": 6,
+   "missing": 0
+  }
+ }
+}

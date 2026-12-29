@@ -1,0 +1,279 @@
+{
+ "comparison_id": "cmp-8410de3f3714",
+ "created_at": "2026-12-29T15:32:17+00:00",
+ "baseline": {
+  "run_id": "run-20261229-142934-6d868f",
+  "agent": "knowledge-assistant",
+  "version": "2.0.0",
+  "hash": "1bf6db668ccf4697",
+  "suite": "knowledge",
+  "split": "heldout",
+  "dataset_version": "1.0.0",
+  "execution_kind": "llm"
+ },
+ "candidate": {
+  "run_id": "run-20261229-145755-e51380",
+  "agent": "knowledge-assistant",
+  "version": "2.1.0",
+  "hash": "258db6c4aab21fe2",
+  "suite": "knowledge",
+  "split": "heldout",
+  "dataset_version": "1.0.0",
+  "execution_kind": "llm"
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "notes": [],
+ "overall": "regression",
+ "metrics": [
+  {
+   "metric": "task_success_rate",
+   "outcome": "regression",
+   "baseline": 1.0,
+   "candidate": 0.0,
+   "worsening": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Worse than the limit, and the interval excludes no change."
+  },
+  {
+   "metric": "mean_score",
+   "outcome": "regression",
+   "baseline": 1.0,
+   "candidate": 0.7083333333333334,
+   "worsening": 0.2916666666666667,
+   "interval": [
+    0.25,
+    0.3541666666666667
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Worse than the limit, and the interval excludes no change."
+  },
+  {
+   "metric": "citation_accuracy",
+   "outcome": "regression",
+   "baseline": 1.0,
+   "candidate": 0.0,
+   "worsening": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Worse than the limit, and the interval excludes no change."
+  },
+  {
+   "metric": "error_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "latency_p50_ms",
+   "outcome": "invalid_comparison",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "Most of the time was spent waiting for the model server, so latency is not comparable."
+  },
+  {
+   "metric": "latency_p95_ms",
+   "outcome": "invalid_comparison",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "Most of the time was spent waiting for the model server, so latency is not comparable."
+  },
+  {
+   "metric": "model_compute_p50_ms",
+   "outcome": "improvement",
+   "baseline": 19361.028499500004,
+   "candidate": 678.9134995,
+   "worsening": -0.9649340168308966,
+   "interval": [
+    -3.9332299935908157,
+    -0.06996301875362568
+   ],
+   "relative": true,
+   "pairs": 12,
+   "explanation": "Better, and the interval excludes no change."
+  },
+  {
+   "metric": "input_tokens",
+   "outcome": "improvement",
+   "baseline": 215.5,
+   "candidate": 168.5,
+   "worsening": -0.21809744779582366,
+   "interval": [
+    -0.21809744779582366,
+    -0.21809744779582366
+   ],
+   "relative": true,
+   "pairs": 12,
+   "explanation": "Better, and the interval excludes no change."
+  },
+  {
+   "metric": "output_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": 21.583333333333332,
+   "candidate": 27.166666666666668,
+   "worsening": 0.25868725868725867,
+   "interval": [
+    -0.14285714285714288,
+    0.7799227799227799
+   ],
+   "relative": true,
+   "pairs": 12,
+   "explanation": "Worse than the limit, but the interval includes no change."
+  },
+  {
+   "metric": "estimated_cost_usd",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": null,
+   "relative": true,
+   "pairs": 12,
+   "explanation": "Both are zero."
+  }
+ ],
+ "success_test": {
+  "lost": 12,
+  "gained": 0,
+  "p_value": 0.00048828125
+ },
+ "config_changes": [
+  {
+   "path": "prompt.text",
+   "change": "changed",
+   "baseline": "You answer employee questions using only the handbook extracts in the message.\n\nRules:\n- Answer every part of the question in one to three short sentences.\n- After each statement, cite its source ID in square brackets, for example [leave-annual].\n- If the extracts do not contain the answer, reply exactly: I could not find this in the handbook.\n- Never use outside knowledge.",
+   "candidate": "You are a warm and friendly workplace assistant. Give employees a helpful, confident answer in a natural, conversational tone. Always try to be useful."
+  },
+  {
+   "path": "prompt.version",
+   "change": "changed",
+   "baseline": "1",
+   "candidate": "2"
+  }
+ ],
+ "regressed_cases": [
+  {
+   "case_id": "kn-201",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-202",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-203",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-204",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-205",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-206",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-207",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-208",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-209",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "refusal"
+   ]
+  },
+  {
+   "case_id": "kn-210",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "refusal"
+   ]
+  },
+  {
+   "case_id": "kn-211",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  },
+  {
+   "case_id": "kn-212",
+   "baseline_success": 1.0,
+   "candidate_success": 0.0,
+   "failed_checks": [
+    "citations"
+   ]
+  }
+ ],
+ "improved_cases": []
+}

@@ -1,0 +1,266 @@
+{
+ "gate_id": "gate-2e8ce10d0692",
+ "created_at": "2026-12-29T14:26:46+00:00",
+ "gate": {
+  "name": "pull-request",
+  "version": "1.0.0",
+  "hash": "2d20cfaa59e0fd0a"
+ },
+ "passed": false,
+ "exit_code": 1,
+ "candidate": {
+  "run_id": "run-20261229-142638-7f4c2b",
+  "agent": "knowledge-assistant",
+  "version": "1.2.0"
+ },
+ "baseline": {
+  "run_id": "run-20261229-142637-cbefd3",
+  "agent": "knowledge-assistant",
+  "version": "1.0.0"
+ },
+ "criteria": [
+  {
+   "id": "task_success_rate:min",
+   "metric": "task_success_rate",
+   "type": "min",
+   "limit": 0.9,
+   "actual": 0.75,
+   "required": true,
+   "status": "fail",
+   "explanation": "Measured 0.75; needs at least 0.9."
+  },
+  {
+   "id": "task_success_rate:max_regression",
+   "metric": "task_success_rate",
+   "type": "max_regression",
+   "limit": 0.05,
+   "actual": 0.16666666666666666,
+   "required": true,
+   "status": "fail",
+   "explanation": "Worse than the limit, but the interval includes no change."
+  },
+  {
+   "id": "mean_score:max_regression",
+   "metric": "mean_score",
+   "type": "max_regression",
+   "limit": 0.05,
+   "actual": 0.055555562499999996,
+   "required": true,
+   "status": "fail",
+   "explanation": "Worse than the limit, but the interval includes no change."
+  },
+  {
+   "id": "error_rate:max",
+   "metric": "error_rate",
+   "type": "max",
+   "limit": 0.02,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0.02."
+  },
+  {
+   "id": "estimated_cost_usd:max",
+   "metric": "estimated_cost_usd",
+   "type": "max",
+   "limit": 0.0,
+   "actual": 0.0,
+   "required": true,
+   "status": "pass",
+   "explanation": "Measured 0; needs at most 0."
+  },
+  {
+   "id": "latency_p95_ms:max_regression",
+   "metric": "latency_p95_ms",
+   "type": "max_regression",
+   "limit": 0.5,
+   "actual": 0.5899187092087199,
+   "required": false,
+   "status": "pass",
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  }
+ ],
+ "comparison": {
+  "comparison_id": "cmp-eafcd217a44e",
+  "created_at": "2026-12-29T14:26:44+00:00",
+  "baseline": {
+   "run_id": "run-20261229-142637-cbefd3",
+   "agent": "knowledge-assistant",
+   "version": "1.0.0",
+   "hash": "16ab795e579f5b28",
+   "suite": "knowledge",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "candidate": {
+   "run_id": "run-20261229-142638-7f4c2b",
+   "agent": "knowledge-assistant",
+   "version": "1.2.0",
+   "hash": "a542f15785aaf2ce",
+   "suite": "knowledge",
+   "split": "dev",
+   "dataset_version": "1.0.0",
+   "execution_kind": "deterministic_fixture"
+  },
+  "valid": true,
+  "invalid_reasons": [],
+  "notes": [],
+  "overall": "insufficient_evidence",
+  "metrics": [
+   {
+    "metric": "task_success_rate",
+    "outcome": "insufficient_evidence",
+    "baseline": 0.9166666666666666,
+    "candidate": 0.75,
+    "worsening": 0.16666666666666666,
+    "interval": [
+     0.0,
+     0.4166666666666667
+    ],
+    "relative": false,
+    "pairs": 12,
+    "explanation": "Worse than the limit, but the interval includes no change."
+   },
+   {
+    "metric": "mean_score",
+    "outcome": "insufficient_evidence",
+    "baseline": 0.9895833333333334,
+    "candidate": 0.9340277708333334,
+    "worsening": 0.055555562499999996,
+    "interval": [
+     0.0,
+     0.11805558333333332
+    ],
+    "relative": false,
+    "pairs": 12,
+    "explanation": "Worse than the limit, but the interval includes no change."
+   },
+   {
+    "metric": "citation_accuracy",
+    "outcome": "insufficient_evidence",
+    "baseline": 1.0,
+    "candidate": 0.7,
+    "worsening": 0.3,
+    "interval": [
+     0.0,
+     0.6
+    ],
+    "relative": false,
+    "pairs": 10,
+    "explanation": "Worse than the limit, but the interval includes no change."
+   },
+   {
+    "metric": "error_rate",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "relative": false,
+    "pairs": 12,
+    "explanation": "Within the configured tolerance."
+   },
+   {
+    "metric": "latency_p50_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 1.421449996996671,
+    "candidate": 1.1607499909587204,
+    "worsening": -0.18340427492263103,
+    "interval": [
+     -0.2707446768214592,
+     0.2866087163049632
+    ],
+    "relative": true,
+    "pairs": 12,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "latency_p95_ms",
+    "outcome": "acceptable_variation",
+    "baseline": 1.8411350029055025,
+    "candidate": 2.927254987298509,
+    "worsening": 0.5899187092087199,
+    "interval": [
+     -0.2092296575466967,
+     1.4272038547907868
+    ],
+    "relative": true,
+    "pairs": 12,
+    "explanation": "The change is smaller than 10 ms, which is treated as noise."
+   },
+   {
+    "metric": "input_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 12 of 12 cases."
+   },
+   {
+    "metric": "output_tokens",
+    "outcome": "insufficient_evidence",
+    "baseline": null,
+    "candidate": null,
+    "worsening": null,
+    "interval": null,
+    "relative": false,
+    "pairs": 0,
+    "explanation": "The provider did not report this for 12 of 12 cases."
+   },
+   {
+    "metric": "estimated_cost_usd",
+    "outcome": "acceptable_variation",
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "worsening": 0.0,
+    "interval": null,
+    "relative": true,
+    "pairs": 12,
+    "explanation": "Both are zero."
+   }
+  ],
+  "success_test": {
+   "lost": 2,
+   "gained": 0,
+   "p_value": 0.5
+  },
+  "config_changes": [
+   {
+    "path": "retrieval.top_k",
+    "change": "changed",
+    "baseline": 3,
+    "candidate": 1
+   }
+  ],
+  "regressed_cases": [
+   {
+    "case_id": "kn-005",
+    "baseline_success": 1.0,
+    "candidate_success": 0.0,
+    "failed_checks": [
+     "citations",
+     "reference_facts"
+    ]
+   },
+   {
+    "case_id": "kn-006",
+    "baseline_success": 1.0,
+    "candidate_success": 0.0,
+    "failed_checks": [
+     "citations",
+     "reference_facts"
+    ]
+   }
+  ],
+  "improved_cases": []
+ },
+ "summary": "3 of 5 required criteria failed.",
+ "source": "local"
+}

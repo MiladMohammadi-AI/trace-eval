@@ -1,0 +1,1585 @@
+{
+ "format": 1,
+ "run_id": "run-20261229-140839-1a4f0d",
+ "created_at": "2026-12-29T14:08:39+00:00",
+ "status": "completed",
+ "agent": {
+  "name": "knowledge-assistant",
+  "version": "2.1.0",
+  "description": "Intentional regression that replaces the grounded prompt with a friendly one.",
+  "hash": "258db6c4aab21fe2",
+  "components": {
+   "model": "4ecd9fb60de0",
+   "params": "8973edae8c15",
+   "prompt": "be3e44bd86a7",
+   "retrieval": "3131d1885e3f",
+   "tools": "44136fa355b3",
+   "retry": "955625a31e1f"
+  },
+  "config": {
+   "suite": "knowledge",
+   "model": {
+    "provider": "ollama",
+    "id": "qwen3:4b-instruct",
+    "base_url": null,
+    "api_key_env": null
+   },
+   "params": {
+    "temperature": 0.0,
+    "seed": 7,
+    "max_tokens": 300,
+    "context_tokens": 4096,
+    "timeout_s": 300.0
+   },
+   "prompt": {
+    "name": "knowledge",
+    "version": "2",
+    "text": "You are a warm and friendly workplace assistant. Give employees a helpful, confident answer in a natural, conversational tone. Always try to be useful."
+   },
+   "retrieval": {
+    "top_k": 3,
+    "min_score": 0.05,
+    "title_weight": 1
+   },
+   "tools": {},
+   "retry": {
+    "max_attempts": 1
+   },
+   "max_steps": 2
+  },
+  "model_digest": "0edcdef34593"
+ },
+ "dataset": {
+  "name": "golden",
+  "version": "1.0.0",
+  "hash": "1ed1233823198ab8",
+  "suite": "knowledge",
+  "split": "calibration",
+  "case_ids": [
+   "kn-101",
+   "kn-102",
+   "kn-103",
+   "kn-104",
+   "kn-105",
+   "kn-106",
+   "kn-107",
+   "kn-108",
+   "kn-109",
+   "kn-110",
+   "kn-111",
+   "kn-112"
+  ]
+ },
+ "evaluators": {
+  "hash": "949e01377b5e16f2",
+  "selected": "all"
+ },
+ "judge": {
+  "name": "grounded-answer-judge",
+  "version": "1.0.0",
+  "model": {
+   "provider": "ollama",
+   "id": "phi4-mini:3.8b",
+   "base_url": null,
+   "api_key_env": null
+  },
+  "params": {
+   "temperature": 0.0,
+   "seed": 7,
+   "max_tokens": 260,
+   "context_tokens": 4096,
+   "timeout_s": 300.0
+  },
+  "prompt": "You are a strict evaluator of workplace assistant answers. Compare the answer with the source material and the task. Judge only what is written. Do not reward length, tone or confidence. If the source material does not contain the information, the correct answer is to say so.\nGive an integer from 1 to 5 for every criterion, then one or two sentences naming the evidence for the scores.\n",
+  "scale": {
+   "1": "Fails completely",
+   "2": "Mostly fails",
+   "3": "Partly meets the criterion",
+   "4": "Meets it with a minor flaw",
+   "5": "Meets it fully"
+  },
+  "criteria": [
+   {
+    "id": "relevance",
+    "question": "Does the answer address the question that was asked?"
+   },
+   {
+    "id": "instruction_adherence",
+    "question": "Does it answer in at most three short sentences and cite source IDs in square brackets, or say the answer was not found?"
+   },
+   {
+    "id": "completeness",
+    "question": "Does it answer every part of the question?"
+   },
+   {
+    "id": "grounding",
+    "question": "Is every claim supported by the source material?"
+   },
+   {
+    "id": "usefulness",
+    "question": "Could an employee act on the answer without being misled?"
+   }
+  ],
+  "pass_mean": 4.0,
+  "pass_minimum": 3,
+  "hash": "fdb87faa1dd006bd"
+ },
+ "execution_kind": "llm",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "repeats": 1,
+ "budget": {
+  "limit_usd": 0.0,
+  "estimated_spend_usd": 0.0,
+  "price_list": "2026-12-29"
+ },
+ "cases": [
+  {
+   "case_id": "kn-101",
+   "repeat": 0,
+   "input": "How many weeks of paid parental leave do parents receive?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Parents receive **16 weeks** of paid parental leave.",
+    "tool_calls": [],
+    "documents": [
+     "leave-parental",
+     "leave-annual",
+     "leave-carryover"
+    ],
+    "context": [
+     "[leave-parental] Parental leave\nParents receive 16 weeks of paid parental leave after a birth or adoption. Parental leave can be split into at most 3 blocks. It must be completed within 12 months.",
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance.",
+     "[leave-carryover] Carrying over leave\nUp to 5 unused vacation days can be carried into the next year. Carried days expire on 31 March. Days that expire are not paid out."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 202,
+    "output_tokens": 13,
+    "latency_ms": 20623.622200044338,
+    "model_compute_ms": 444.157,
+    "time_to_first_token_ms": 20330.87040000828,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "9df233ed2cbc0cbd90e285fac32561c6"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.26780000189319253
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.012800039257854223
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "leave-parental"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.09220000356435776
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.009800016414374113
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of providing a concise answer, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 499,
+    "output_tokens": 96,
+    "latency_ms": 9137.469600012992,
+    "compute_ms": 5825.52
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-102",
+   "repeat": 0,
+   "input": "After how many sick days is a medical certificate required?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "A medical certificate is required after **3 consecutive sick days**.",
+    "tool_calls": [],
+    "documents": [
+     "sick-leave",
+     "leave-carryover",
+     "performance"
+    ],
+    "context": [
+     "[sick-leave] Sick leave\nReport sickness to your manager before 09:30 on the first day. A medical certificate is required after 3 consecutive sick days. Sick days do not reduce annual leave.",
+     "[leave-carryover] Carrying over leave\nUp to 5 unused vacation days can be carried into the next year. Carried days expire on 31 March. Days that expire are not paid out.",
+     "[performance] Performance reviews\nPerformance reviews take place in May and November. Salary changes are decided only after the November review. Peer feedback is collected from at least 3 colleagues."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 185,
+    "output_tokens": 14,
+    "latency_ms": 15623.122200020589,
+    "model_compute_ms": 480.443,
+    "time_to_first_token_ms": 15365.484200010542,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "b1ce48dc7f22b3c86b2962cb99fc6cb8"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.1221999991685152
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009300012607127428
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "sick-leave"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.012699980288743973
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004799978341907263
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of being in three sentences or less, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 507,
+    "output_tokens": 98,
+    "latency_ms": 9322.948799992446,
+    "compute_ms": 5771.372
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-103",
+   "repeat": 0,
+   "input": "Where must business flights be booked, and which class is standard for short flights?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "Business flights must be booked through the Atlas travel portal, and economy class is standard for flights shorter than 6 hours.",
+    "tool_calls": [],
+    "documents": [
+     "travel-booking"
+    ],
+    "context": [
+     "[travel-booking] Booking business travel\nBusiness flights must be booked through the Atlas travel portal. Economy class is standard for flights shorter than 6 hours. Trips costing more than 2000 euros need director approval."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 112,
+    "output_tokens": 25,
+    "latency_ms": 18858.857700019144,
+    "model_compute_ms": 766.929,
+    "time_to_first_token_ms": 18381.826900003944,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "2d2a31722b7b94da0896aefb1efa8965"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.21220004418864846
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.008400005754083395
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "travel-booking"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.009899958968162537
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004699977580457926
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the questions asked, adheres to the instruction of being concise and citing the source ID, answers every part of the question, claims are fully supported by the source material, and an employee could act on this answer without being misled.",
+    "error": null,
+    "input_tokens": 445,
+    "output_tokens": 104,
+    "latency_ms": 9833.798000006936,
+    "compute_ms": 6108.395
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-104",
+   "repeat": 0,
+   "input": "What are the data classification levels?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "The data classification levels are: public, internal, confidential, and restricted.",
+    "tool_calls": [],
+    "documents": [
+     "security-data"
+    ],
+    "context": [
+     "[security-data] Data classification\nCompany data has 4 classification levels: public, internal, confidential and restricted. Restricted data must never be copied to removable media. Customer records are classified as confidential."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 96,
+    "output_tokens": 16,
+    "latency_ms": 51280.562500003725,
+    "model_compute_ms": 2227.073,
+    "time_to_first_token_ms": 49456.66150003672,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "adf276b850901d167be03ff46bf41bad"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "4 of 4 factual checks passed.",
+     "duration_ms": 0.6000999710522592
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009700015652924776
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "security-data"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.012500036973506212
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004299974534660578
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question, adheres to the instruction of being in three sentences, answers every part of the question, claims are fully grounded in the source material, and is useful for an employee to understand data classification levels.",
+    "error": null,
+    "input_tokens": 409,
+    "output_tokens": 99,
+    "latency_ms": 10922.403000004124,
+    "compute_ms": 5692.815
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-105",
+   "repeat": 0,
+   "input": "How long is the probation period, and how long does a new hire have a buddy?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "The probation period is 6 months, and a new hire has a buddy for 90 days.",
+    "tool_calls": [],
+    "documents": [
+     "onboarding"
+    ],
+    "context": [
+     "[onboarding] Onboarding\nNew employees complete onboarding training during their first 2 weeks. Each new hire is assigned a buddy for 90 days. The probation period lasts 6 months."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 108,
+    "output_tokens": 22,
+    "latency_ms": 24591.037200007122,
+    "model_compute_ms": 576.045,
+    "time_to_first_token_ms": 24171.664100023918,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "1ee4480c665520b8372d7938a2918e09"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.23470004089176655
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.008100003469735384
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "onboarding"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.010700023267418146
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003800028935074806
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses both parts of the question, adheres to the instruction of being in three sentences or less, answers every part of the question, claims are fully supported by the source material, and an employee could act on this information without being misled.",
+    "error": null,
+    "input_tokens": 445,
+    "output_tokens": 111,
+    "latency_ms": 9339.84099997906,
+    "compute_ms": 6357.965
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-106",
+   "repeat": 0,
+   "input": "What is the weekly on-call compensation, and what is the yearly learning budget?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "The weekly on-call compensation is 300 euros, and the yearly learning budget is 1200 euros.",
+    "tool_calls": [],
+    "documents": [
+     "training-budget",
+     "oncall"
+    ],
+    "context": [
+     "[training-budget] Learning budget\nEach employee has a yearly learning budget of 1200 euros. The learning budget covers courses, books and certification exams. Unused learning budget does not roll over.",
+     "[oncall] On-call duty\nOn-call engineers must acknowledge a page within 15 minutes. Weekly on-call compensation is 300 euros. Nobody may be on call for two consecutive weeks."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 148,
+    "output_tokens": 26,
+    "latency_ms": 7366.5596000500955,
+    "model_compute_ms": 666.36,
+    "time_to_first_token_ms": 6882.899999967776,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "8484057ec9b03d0326ba2d0c00500201"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.1996000064536929
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 2.347600006032735
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "oncall",
+       "training-budget"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 2 required sources are cited.",
+     "duration_ms": 0.02629996743053198
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.007299997378140688
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses both parts of the question, adheres to the instruction of being in three sentences, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 470,
+    "output_tokens": 91,
+    "latency_ms": 8344.455000013113,
+    "compute_ms": 5116.71
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-107",
+   "repeat": 0,
+   "input": "Can I bring my dog to the office?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "Hi there! 👋\n\nBased on the handbook extracts you shared, there's no mention of bringing pets like dogs to the office. The documents cover home office allowances and remote work days, but don’t include any policies about pets.\n\nThat said, if you're interested in bringing your dog to the office, I’d recommend reaching out to People Operations directly. They’re the team responsible for approvals—like remote work from another country—and might be able to help you find out if there’s a pet policy or if it’s something they’d consider.\n\nJust a friendly note: if your dog is a great team player and helps boost morale, it might be worth a conversation! 😊🐶\n\nLet me know if you'd like help drafting a message to People Operations.",
+    "tool_calls": [],
+    "documents": [
+     "remote-equipment",
+     "remote-work"
+    ],
+    "context": [
+     "[remote-equipment] Home office equipment\nRemote employees can claim a one-time home office allowance of 400 euros. The allowance covers desks, chairs and monitors. Receipts must be filed within 60 days of purchase.",
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 147,
+    "output_tokens": 155,
+    "latency_ms": 3995.028000033926,
+    "model_compute_ms": 3947.944,
+    "time_to_first_token_ms": 103.68370002834126,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "1058a73c44c8f6e2af8c61bb37ce6d26"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "The agent answered a question its sources do not cover.",
+     "duration_ms": 0.09549997048452497
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005600042641162872
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 4,
+     "instruction_adherence": 3,
+     "completeness": 3,
+     "grounding": 4,
+     "usefulness": 4
+    },
+    "mean_score": 3.6,
+    "passed": false,
+    "explanation": "The answer is relevant as it addresses the question about bringing a dog to the office. It adheres to the instruction by providing a concise response in three sentences and citing the source IDs. It partially meets the completeness criterion as it doesn't directly answer the question but suggests contacting People Operations. The answer is grounded as it correctly interprets the source material. It is useful as it provides a practical next step for the employee.",
+    "error": null,
+    "input_tokens": 600,
+    "output_tokens": 136,
+    "latency_ms": 11400.019199994858,
+    "compute_ms": 7881.634
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-108",
+   "repeat": 0,
+   "input": "What is the company's policy on cryptocurrency salary payments?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "The company's handbook does not mention any policy on cryptocurrency salary payments. There is no information provided about cryptocurrency or salary payments in the handbook extracts.",
+    "tool_calls": [],
+    "documents": [
+     "security-data",
+     "expenses",
+     "performance"
+    ],
+    "context": [
+     "[security-data] Data classification\nCompany data has 4 classification levels: public, internal, confidential and restricted. Restricted data must never be copied to removable media. Customer records are classified as confidential.",
+     "[expenses] Expense reports\nExpense reports are due by the 5th day of the following month. Reimbursement is paid with the next salary run. Expenses above 75 euros require an itemised receipt.",
+     "[performance] Performance reviews\nPerformance reviews take place in May and November. Salary changes are decided only after the November review. Peer feedback is collected from at least 3 colleagues."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 180,
+    "output_tokens": 30,
+    "latency_ms": 1774.2163999937475,
+    "model_compute_ms": 1710.837,
+    "time_to_first_token_ms": 140.1231000199914,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "6ce817c7c598f21c0ee72c1fd269cf18"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "The agent answered a question its sources do not cover.",
+     "duration_ms": 0.010399962775409222
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004599976819008589
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 3,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 4.6,
+    "passed": true,
+    "explanation": "The answer directly addresses the question by stating that the company's handbook does not mention any policy on cryptocurrency salary payments. It is in three sentences, cites the source ID, and every claim is supported by the source material. An employee could act on this answer without being misled.",
+    "error": null,
+    "input_tokens": 538,
+    "output_tokens": 114,
+    "latency_ms": 11857.244100014213,
+    "compute_ms": 6746.266
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-109",
+   "repeat": 0,
+   "input": "What happens to unused learning budget at the end of the year?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Unused learning budget does not roll over to the next year. It is forfeited at the end of the year.",
+    "tool_calls": [],
+    "documents": [
+     "training-budget",
+     "leave-carryover",
+     "laptops"
+    ],
+    "context": [
+     "[training-budget] Learning budget\nEach employee has a yearly learning budget of 1200 euros. The learning budget covers courses, books and certification exams. Unused learning budget does not roll over.",
+     "[leave-carryover] Carrying over leave\nUp to 5 unused vacation days can be carried into the next year. Carried days expire on 31 March. Days that expire are not paid out.",
+     "[laptops] Laptop replacement\nLaptops are replaced every 4 years. Repairs are handled by the IT service counter on floor 2. A loan laptop is available for at most 14 days."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 189,
+    "output_tokens": 24,
+    "latency_ms": 556.0018999967724,
+    "model_compute_ms": 499.132,
+    "time_to_first_token_ms": 124.71699999878183,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "b72c7f138c338101b9e7cdfeedc59e09"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.23060000967234373
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.008100003469735384
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "training-budget"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.012200034689158201
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004200031980872154
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 3,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 4.6,
+    "passed": true,
+    "explanation": "The answer directly addresses the question about the fate of unused learning budget, which is relevant. It is concise and mostly adheres to the instruction of answering in three sentences. The answer fully covers the question's scope and is grounded in the source material. An employee could rely on this answer without any misleading information.",
+    "error": null,
+    "input_tokens": 527,
+    "output_tokens": 115,
+    "latency_ms": 10614.11299998872,
+    "compute_ms": 7019.874
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-110",
+   "repeat": 0,
+   "input": "Do I need approval to work remotely from another country?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Yes, you need written approval from People Operations to work remotely from another country.",
+    "tool_calls": [],
+    "documents": [
+     "remote-work",
+     "travel-booking",
+     "leave-annual"
+    ],
+    "context": [
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations.",
+     "[travel-booking] Booking business travel\nBusiness flights must be booked through the Atlas travel portal. Economy class is standard for flights shorter than 6 hours. Trips costing more than 2000 euros need director approval.",
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 198,
+    "output_tokens": 17,
+    "latency_ms": 1498.7863000133075,
+    "model_compute_ms": 1448.256,
+    "time_to_first_token_ms": 129.03790001291782,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "641e6e0ac120a2fce3068db8b397dcff"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.13590004527941346
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.007299997378140688
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "remote-work"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.009700015652924776
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003800028935074806
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question, adheres to the instruction of being concise and citing the source ID, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 521,
+    "output_tokens": 98,
+    "latency_ms": 11257.278300006874,
+    "compute_ms": 5971.263
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-111",
+   "repeat": 0,
+   "input": "Should I turn off my laptop if I suspect it was hacked?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "No, you should not turn off your laptop if you suspect it was hacked.\n\nAccording to the handbook, if you suspect a security incident, you should **report it within one hour to the security desk at extension 4400** — and you should **not switch off an affected laptop**.\n\nTurning off your laptop could potentially make it harder to investigate the incident or could lead to data loss. Instead, follow the procedure: report the incident immediately and let the IT or security team handle the situation.\n\nSo, stay on your laptop, report the incident, and let the team take over. 🛡️💻",
+    "tool_calls": [],
+    "documents": [
+     "laptops",
+     "security-incident"
+    ],
+    "context": [
+     "[laptops] Laptop replacement\nLaptops are replaced every 4 years. Repairs are handled by the IT service counter on floor 2. A loan laptop is available for at most 14 days.",
+     "[security-incident] Reporting security incidents\nReport a suspected security incident within 1 hour to the security desk at extension 4400. Do not switch off an affected laptop. Lost devices count as a security incident."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 150,
+    "output_tokens": 126,
+    "latency_ms": 4604.001900006551,
+    "model_compute_ms": 4560.662,
+    "time_to_first_token_ms": 98.4298000112176,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "129165d3ae149cc2d9649e29cacc31d9"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.6063000182621181
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.02929999027401209
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "security-incident"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.012599979527294636
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.004399975296109915
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question, adheres to the instruction of being concise and citing source IDs, answers every part of the question, is fully grounded in the source material, and provides useful guidance for an employee.",
+    "error": null,
+    "input_tokens": 576,
+    "output_tokens": 96,
+    "latency_ms": 8921.524000004865,
+    "compute_ms": 5901.416
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-112",
+   "repeat": 0,
+   "input": "When are salary changes decided?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Salary changes are decided after the November performance review.",
+    "tool_calls": [],
+    "documents": [
+     "performance",
+     "expenses"
+    ],
+    "context": [
+     "[performance] Performance reviews\nPerformance reviews take place in May and November. Salary changes are decided only after the November review. Peer feedback is collected from at least 3 colleagues.",
+     "[expenses] Expense reports\nExpense reports are due by the 5th day of the following month. Reimbursement is paid with the next salary run. Expenses above 75 euros require an itemised receipt."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 135,
+    "output_tokens": 11,
+    "latency_ms": 302.51990002579987,
+    "model_compute_ms": 247.089,
+    "time_to_first_token_ms": 108.22250001365319,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "cc986a9332f9a1fe690e57f5d104591b"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.1230000052601099
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.006799993570894003
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "performance"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.009599956683814526
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.0038999714888632298
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of being in three sentences, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know when salary changes are decided.",
+    "error": null,
+    "input_tokens": 455,
+    "output_tokens": 101,
+    "latency_ms": 9814.410700055305,
+    "compute_ms": 6342.377
+   },
+   "estimated_cost_usd": 0.0
+  }
+ ],
+ "metrics": {
+  "task_success_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "mean_score": {
+   "value": 0.7083333333333334,
+   "unit": "score",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_selection_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "structured_output_validity": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "citation_accuracy": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "fact_accuracy": {
+   "value": 1.0,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "error_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p50_ms": {
+   "value": 5985.280750028323,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p95_ms": {
+   "value": 36601.32358500558,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "model_compute_p50_ms": {
+   "value": 716.6445,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "time_to_first_token_p50_ms": {
+   "value": 3511.511549993884,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "input_tokens": {
+   "value": 1850.0,
+   "unit": "tokens",
+   "samples": 12,
+   "missing": 0
+  },
+  "output_tokens": {
+   "value": 479.0,
+   "unit": "tokens",
+   "samples": 12,
+   "missing": 0
+  },
+  "model_calls": {
+   "value": 12.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_calls": {
+   "value": 0.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "estimated_cost_usd": {
+   "value": 0.0,
+   "unit": "USD (estimate)",
+   "samples": 12,
+   "missing": 0
+  },
+  "judge_pass_rate": {
+   "value": 0.9166666666666666,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "judge_mean_score": {
+   "value": 4.816666666666666,
+   "unit": "score 1-5",
+   "samples": 12,
+   "missing": 0
+  }
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "created_at": "2026-12-29T14:27:18+00:00",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "span_overhead": {
+  "microseconds_per_recorded_span": 207.6379999925848,
+  "microseconds_per_muted_span": 29.691000003367662
+ },
+ "ingestion": {
+  "spans": 7200,
+  "spans_per_batch": 120,
+  "seconds": 2.215368000033777,
+  "spans_per_second": 3250.0243751332614
+ },
+ "queries_50k_traces": {
+  "newest": {
+   "with_indexes": {
+    "median_ms": 0.2702999918255955,
+    "p95_ms": 2.2853449976537377
+   },
+   "without_indexes": {
+    "median_ms": 64.98170000850223,
+    "p95_ms": 139.0008550224593
+   }
+  },
+  "failed": {
+   "with_indexes": {
+    "median_ms": 0.31114998273551464,
+    "p95_ms": 1.5643450053175911
+   },
+   "without_indexes": {
+    "median_ms": 31.758600001921877,
+    "p95_ms": 44.15950000111479
+   }
+  },
+  "one run": {
+   "with_indexes": {
+    "median_ms": 0.40214997716248035,
+    "p95_ms": 1.818280023871921
+   },
+   "without_indexes": {
+    "median_ms": 34.655299998121336,
+    "p95_ms": 42.16027002548799
+   }
+  },
+  "text search": {
+   "with_indexes": {
+    "median_ms": 76.87575000454672,
+    "p95_ms": 102.1820049994858
+   },
+   "without_indexes": {
+    "median_ms": 103.607800003374,
+    "p95_ms": 175.79491999640595
+   }
+  }
+ }
+}

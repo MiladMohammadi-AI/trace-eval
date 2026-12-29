@@ -1,0 +1,176 @@
+{
+ "comparison_id": "cmp-7c0d7d1e1cdf",
+ "created_at": "2026-12-29T14:26:48+00:00",
+ "baseline": {
+  "run_id": "run-20261229-142647-4f4cbf",
+  "agent": "support-agent",
+  "version": "1.0.0",
+  "hash": "5108140333ba1a2b",
+  "suite": "support",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "candidate": {
+  "run_id": "run-20261229-142648-703b33",
+  "agent": "support-agent",
+  "version": "1.1.0",
+  "hash": "9a6e30024ea7f218",
+  "suite": "support",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "notes": [],
+ "overall": "acceptable_variation",
+ "metrics": [
+  {
+   "metric": "task_success_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 14,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "mean_score",
+   "outcome": "acceptable_variation",
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 14,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "tool_selection_accuracy",
+   "outcome": "acceptable_variation",
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 14,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "structured_output_validity",
+   "outcome": "acceptable_variation",
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 14,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "error_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 14,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "latency_p50_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 1.5392000204883516,
+   "candidate": 1.6350499936379492,
+   "worsening": 0.062272590874308024,
+   "interval": [
+    -0.026446379237351818,
+    0.2227131266555498
+   ],
+   "relative": true,
+   "pairs": 14,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "latency_p95_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 2.195705016492866,
+   "candidate": 2.236820023972541,
+   "worsening": 0.018725196313185498,
+   "interval": [
+    -0.24496458922094325,
+    0.4357530036388029
+   ],
+   "relative": true,
+   "pairs": 14,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "input_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 14 of 14 cases."
+  },
+  {
+   "metric": "output_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 14 of 14 cases."
+  },
+  {
+   "metric": "estimated_cost_usd",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": null,
+   "relative": true,
+   "pairs": 14,
+   "explanation": "Both are zero."
+  }
+ ],
+ "success_test": {
+  "lost": 0,
+  "gained": 0,
+  "p_value": 1.0
+ },
+ "config_changes": [
+  {
+   "path": "tools.create_ticket",
+   "change": "changed",
+   "baseline": "Create a ticket for a technical error, bug, crash or broken feature in the app.",
+   "candidate": "Create a ticket for a technical error, bug, crash or broken feature in the app, such as when something fails or crashes."
+  }
+ ],
+ "regressed_cases": [],
+ "improved_cases": []
+}

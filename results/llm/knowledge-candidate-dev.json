@@ -1,0 +1,1585 @@
+{
+ "format": 1,
+ "run_id": "run-20261229-141429-ac117c",
+ "created_at": "2026-12-29T14:14:30+00:00",
+ "status": "completed",
+ "agent": {
+  "name": "knowledge-assistant",
+  "version": "2.1.0",
+  "description": "Intentional regression that replaces the grounded prompt with a friendly one.",
+  "hash": "258db6c4aab21fe2",
+  "components": {
+   "model": "4ecd9fb60de0",
+   "params": "8973edae8c15",
+   "prompt": "be3e44bd86a7",
+   "retrieval": "3131d1885e3f",
+   "tools": "44136fa355b3",
+   "retry": "955625a31e1f"
+  },
+  "config": {
+   "suite": "knowledge",
+   "model": {
+    "provider": "ollama",
+    "id": "qwen3:4b-instruct",
+    "base_url": null,
+    "api_key_env": null
+   },
+   "params": {
+    "temperature": 0.0,
+    "seed": 7,
+    "max_tokens": 300,
+    "context_tokens": 4096,
+    "timeout_s": 300.0
+   },
+   "prompt": {
+    "name": "knowledge",
+    "version": "2",
+    "text": "You are a warm and friendly workplace assistant. Give employees a helpful, confident answer in a natural, conversational tone. Always try to be useful."
+   },
+   "retrieval": {
+    "top_k": 3,
+    "min_score": 0.05,
+    "title_weight": 1
+   },
+   "tools": {},
+   "retry": {
+    "max_attempts": 1
+   },
+   "max_steps": 2
+  },
+  "model_digest": "0edcdef34593"
+ },
+ "dataset": {
+  "name": "golden",
+  "version": "1.0.0",
+  "hash": "1ed1233823198ab8",
+  "suite": "knowledge",
+  "split": "dev",
+  "case_ids": [
+   "kn-001",
+   "kn-002",
+   "kn-003",
+   "kn-004",
+   "kn-005",
+   "kn-006",
+   "kn-007",
+   "kn-008",
+   "kn-009",
+   "kn-010",
+   "kn-011",
+   "kn-012"
+  ]
+ },
+ "evaluators": {
+  "hash": "949e01377b5e16f2",
+  "selected": "all"
+ },
+ "judge": {
+  "name": "grounded-answer-judge",
+  "version": "1.0.0",
+  "model": {
+   "provider": "ollama",
+   "id": "phi4-mini:3.8b",
+   "base_url": null,
+   "api_key_env": null
+  },
+  "params": {
+   "temperature": 0.0,
+   "seed": 7,
+   "max_tokens": 260,
+   "context_tokens": 4096,
+   "timeout_s": 300.0
+  },
+  "prompt": "You are a strict evaluator of workplace assistant answers. Compare the answer with the source material and the task. Judge only what is written. Do not reward length, tone or confidence. If the source material does not contain the information, the correct answer is to say so.\nGive an integer from 1 to 5 for every criterion, then one or two sentences naming the evidence for the scores.\n",
+  "scale": {
+   "1": "Fails completely",
+   "2": "Mostly fails",
+   "3": "Partly meets the criterion",
+   "4": "Meets it with a minor flaw",
+   "5": "Meets it fully"
+  },
+  "criteria": [
+   {
+    "id": "relevance",
+    "question": "Does the answer address the question that was asked?"
+   },
+   {
+    "id": "instruction_adherence",
+    "question": "Does it answer in at most three short sentences and cite source IDs in square brackets, or say the answer was not found?"
+   },
+   {
+    "id": "completeness",
+    "question": "Does it answer every part of the question?"
+   },
+   {
+    "id": "grounding",
+    "question": "Is every claim supported by the source material?"
+   },
+   {
+    "id": "usefulness",
+    "question": "Could an employee act on the answer without being misled?"
+   }
+  ],
+  "pass_mean": 4.0,
+  "pass_minimum": 3,
+  "hash": "fdb87faa1dd006bd"
+ },
+ "execution_kind": "llm",
+ "environment": {
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 20,
+  "python": "3.12.10",
+  "traceeval": "1.0.0rc1",
+  "fingerprint": "6275be789774"
+ },
+ "repeats": 1,
+ "budget": {
+  "limit_usd": 0.0,
+  "estimated_spend_usd": 0.0,
+  "price_list": "2026-12-29"
+ },
+ "cases": [
+  {
+   "case_id": "kn-001",
+   "repeat": 0,
+   "input": "How many days of annual leave do full-time employees receive?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Full-time employees receive 25 days of annual leave per calendar year.",
+    "tool_calls": [],
+    "documents": [
+     "leave-annual",
+     "sick-leave",
+     "leave-parental"
+    ],
+    "context": [
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance.",
+     "[sick-leave] Sick leave\nReport sickness to your manager before 09:30 on the first day. A medical certificate is required after 3 consecutive sick days. Sick days do not reduce annual leave.",
+     "[leave-parental] Parental leave\nParents receive 16 weeks of paid parental leave after a birth or adoption. Parental leave can be split into at most 3 blocks. It must be completed within 12 months."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 204,
+    "output_tokens": 16,
+    "latency_ms": 32683.72069997713,
+    "model_compute_ms": 536.525,
+    "time_to_first_token_ms": 32333.525500027463,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "c572e70b70962f12a27230952b2c9bf1"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.3564999788068235
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.01390004763379693
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "leave-annual"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.0914999982342124
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.00909995287656784
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of being in three sentences or less, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 538,
+    "output_tokens": 96,
+    "latency_ms": 7364.19350001961,
+    "compute_ms": 5930.72
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-002",
+   "repeat": 0,
+   "input": "When do carried vacation days expire?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Carried vacation days expire on **31 March**.",
+    "tool_calls": [],
+    "documents": [
+     "leave-carryover",
+     "sick-leave",
+     "leave-annual"
+    ],
+    "context": [
+     "[leave-carryover] Carrying over leave\nUp to 5 unused vacation days can be carried into the next year. Carried days expire on 31 March. Days that expire are not paid out.",
+     "[sick-leave] Sick leave\nReport sickness to your manager before 09:30 on the first day. A medical certificate is required after 3 consecutive sick days. Sick days do not reduce annual leave.",
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 195,
+    "output_tokens": 13,
+    "latency_ms": 1914.8121000034735,
+    "model_compute_ms": 1796.174,
+    "time_to_first_token_ms": 199.2140999645926,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "c91e06d94ca4b5be35ad83ad523407ac"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 2.7721000369638205
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.013899989426136017
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "leave-carryover"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.016900012269616127
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.007299997378140688
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question, adheres to the instruction of being concise and citing the source ID, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know the expiration date of carried vacation days.",
+    "error": null,
+    "input_tokens": 541,
+    "output_tokens": 105,
+    "latency_ms": 11373.152600019239,
+    "compute_ms": 6330.51
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-003",
+   "repeat": 0,
+   "input": "How many days per week may employees work remotely?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "Employees may work remotely up to **3 days per week**.",
+    "tool_calls": [],
+    "documents": [
+     "remote-work",
+     "leave-annual",
+     "onboarding"
+    ],
+    "context": [
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations.",
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance.",
+     "[onboarding] Onboarding\nNew employees complete onboarding training during their first 2 weeks. Each new hire is assigned a buddy for 90 days. The probation period lasts 6 months."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 191,
+    "output_tokens": 14,
+    "latency_ms": 390.9637000178918,
+    "model_compute_ms": 354.532,
+    "time_to_first_token_ms": 140.83250000840053,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "bba5ecda0380d723d6ae7fd03709bb8c"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.18130004173144698
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.009400013368576765
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "remote-work"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.012500036973506212
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.005599984433501959
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of being in three sentences or less, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 505,
+    "output_tokens": 98,
+    "latency_ms": 9117.830400005914,
+    "compute_ms": 6001.316
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-004",
+   "repeat": 0,
+   "input": "What is the daily meal allowance during business travel, and is alcohol reimbursed?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "The daily meal allowance during business travel is 55 euros. Alcohol is not reimbursed.",
+    "tool_calls": [],
+    "documents": [
+     "travel-meals",
+     "travel-booking",
+     "remote-equipment"
+    ],
+    "context": [
+     "[travel-meals] Meals during travel\nThe daily meal allowance during business travel is 55 euros. Alcohol is not reimbursed. Meals provided by a conference reduce the allowance by 15 euros each.",
+     "[travel-booking] Booking business travel\nBusiness flights must be booked through the Atlas travel portal. Economy class is standard for flights shorter than 6 hours. Trips costing more than 2000 euros need director approval.",
+     "[remote-equipment] Home office equipment\nRemote employees can claim a one-time home office allowance of 400 euros. The allowance covers desks, chairs and monitors. Receipts must be filed within 60 days of purchase."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 203,
+    "output_tokens": 20,
+    "latency_ms": 480.3958999691531,
+    "model_compute_ms": 440.858,
+    "time_to_first_token_ms": 117.46310000307858,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "316f66acf4e1a16f87fb541cb31b59f6"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.22410001838579774
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.007499998901039362
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "travel-meals"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.010699965059757233
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003999972250312567
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 2,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 4.4,
+    "passed": false,
+    "explanation": "The answer directly addresses the question about the daily meal allowance and alcohol reimbursement during business travel. It adheres to the instruction by providing the answer in a concise manner without citing source IDs. The answer is fully grounded in the source material, specifically the 'travel-meals' section. It is also useful for an employee to know this information for budgeting purposes during business travel. However, it does not address the second part of the question regarding alcohol reimbursement, which is why it scores 2 for completeness.",
+    "error": null,
+    "input_tokens": 518,
+    "output_tokens": 151,
+    "latency_ms": 12326.839399989694,
+    "compute_ms": 8765.937999
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-005",
+   "repeat": 0,
+   "input": "What is the home office allowance, and how many days per week may employees work remotely?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "The home office allowance is 400 euros, which covers desks, chairs, and monitors. Employees may work remotely up to 3 days per week.",
+    "tool_calls": [],
+    "documents": [
+     "remote-work",
+     "remote-equipment",
+     "leave-annual"
+    ],
+    "context": [
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations.",
+     "[remote-equipment] Home office equipment\nRemote employees can claim a one-time home office allowance of 400 euros. The allowance covers desks, chairs and monitors. Receipts must be filed within 60 days of purchase.",
+     "[leave-annual] Annual leave\nFull-time employees receive 25 days of annual leave per calendar year. Part-time employees receive leave in proportion to their contracted hours. Leave requests must be submitted at least 10 working days in advance."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 206,
+    "output_tokens": 33,
+    "latency_ms": 2170.5229000071995,
+    "model_compute_ms": 2108.145,
+    "time_to_first_token_ms": 125.72160002309829,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "2257ae895358bdcfa420d3ecfadc6006"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.11260004248470068
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.00790000194683671
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "remote-equipment",
+       "remote-work"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 2 required sources are cited.",
+     "duration_ms": 0.00890000956133008
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.0037999707274138927
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses both parts of the question, adheres to the instruction of being in three sentences, is fully grounded in the source material, and is useful for an employee to know.",
+    "error": null,
+    "input_tokens": 557,
+    "output_tokens": 91,
+    "latency_ms": 10963.365100033116,
+    "compute_ms": 5747.223
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-006",
+   "repeat": 0,
+   "input": "What is the yearly learning budget, and when do performance reviews take place?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "The yearly learning budget is 1200 euros, and performance reviews take place in May and November.",
+    "tool_calls": [],
+    "documents": [
+     "training-budget",
+     "performance",
+     "deploy"
+    ],
+    "context": [
+     "[training-budget] Learning budget\nEach employee has a yearly learning budget of 1200 euros. The learning budget covers courses, books and certification exams. Unused learning budget does not roll over.",
+     "[performance] Performance reviews\nPerformance reviews take place in May and November. Salary changes are decided only after the November review. Peer feedback is collected from at least 3 colleagues.",
+     "[deploy] Production deployments\nProduction deployments are frozen from Friday 14:00 until Monday 08:00. Every deployment needs 2 approving reviews. Emergency fixes require sign-off from the incident commander."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 186,
+    "output_tokens": 23,
+    "latency_ms": 1975.91039998224,
+    "model_compute_ms": 1927.003,
+    "time_to_first_token_ms": 124.0941999712959,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "238cfd4729bde0628b70e717441121a0"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "3 of 3 factual checks passed.",
+     "duration_ms": 0.2685000072233379
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.007299997378140688
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "performance",
+       "training-budget"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 2 required sources are cited.",
+     "duration_ms": 0.008899951353669167
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.0037999707274138927
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses both parts of the question using the exact figures and dates provided in the source material. It adheres to the instruction of answering in three sentences or less and cites the source IDs. Every claim is fully grounded in the source material, and the answer is useful for an employee to understand the learning budget and performance review schedule.",
+    "error": null,
+    "input_tokens": 506,
+    "output_tokens": 121,
+    "latency_ms": 10836.588499951176,
+    "compute_ms": 7296.628
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-007",
+   "repeat": 0,
+   "input": "How quickly must an on-call engineer acknowledge a page, and how quickly must a security incident be reported?",
+   "tags": [
+    "question-answering",
+    "multi-document"
+   ],
+   "result": {
+    "output": "An on-call engineer must acknowledge a page within **15 minutes**, and a suspected security incident must be reported within **1 hour**.",
+    "tool_calls": [],
+    "documents": [
+     "oncall",
+     "security-incident",
+     "expenses"
+    ],
+    "context": [
+     "[oncall] On-call duty\nOn-call engineers must acknowledge a page within 15 minutes. Weekly on-call compensation is 300 euros. Nobody may be on call for two consecutive weeks.",
+     "[security-incident] Reporting security incidents\nReport a suspected security incident within 1 hour to the security desk at extension 4400. Do not switch off an affected laptop. Lost devices count as a security incident.",
+     "[expenses] Expense reports\nExpense reports are due by the 5th day of the following month. Reimbursement is paid with the next salary run. Expenses above 75 euros require an itemised receipt."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 202,
+    "output_tokens": 29,
+    "latency_ms": 677.9086000169627,
+    "model_compute_ms": 630.721,
+    "time_to_first_token_ms": 127.02539999736473,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "838d506fc038df85365bd9f8d00830e9"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.195200031157583
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.007700000423938036
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "oncall",
+       "security-incident"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 2 required sources are cited.",
+     "duration_ms": 0.009300012607127428
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003400025889277458
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of answering in three sentences, answers every part of the question, every claim is supported by the source material, and an employee could act on the answer without being misled.",
+    "error": null,
+    "input_tokens": 534,
+    "output_tokens": 101,
+    "latency_ms": 7092.608899984043,
+    "compute_ms": 5537.776
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-008",
+   "repeat": 0,
+   "input": "What is the minimum number of characters for passwords?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "The minimum number of characters for passwords is 14.",
+    "tool_calls": [],
+    "documents": [
+     "security-passwords"
+    ],
+    "context": [
+     "[security-passwords] Password rules\nPasswords must contain at least 14 characters. Every account must use a hardware security key as a second factor. Password sharing is prohibited."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 95,
+    "output_tokens": 13,
+    "latency_ms": 315.110299969092,
+    "model_compute_ms": 271.725,
+    "time_to_first_token_ms": 84.07560002524406,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "d83ea2164cf02ea0351d394c75bd78a6"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.0906999921426177
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.006400048732757568
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "security-passwords"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.008700008038431406
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.003400025889277458
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of providing a short answer, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know the minimum password length.",
+    "error": null,
+    "input_tokens": 403,
+    "output_tokens": 100,
+    "latency_ms": 7491.796699992847,
+    "compute_ms": 6183.241
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-009",
+   "repeat": 0,
+   "input": "How many approving reviews does a production deployment need?",
+   "tags": [
+    "question-answering",
+    "retrieval"
+   ],
+   "result": {
+    "output": "A production deployment needs **2 approving reviews**.",
+    "tool_calls": [],
+    "documents": [
+     "deploy",
+     "performance",
+     "remote-work"
+    ],
+    "context": [
+     "[deploy] Production deployments\nProduction deployments are frozen from Friday 14:00 until Monday 08:00. Every deployment needs 2 approving reviews. Emergency fixes require sign-off from the incident commander.",
+     "[performance] Performance reviews\nPerformance reviews take place in May and November. Salary changes are decided only after the November review. Peer feedback is collected from at least 3 colleagues.",
+     "[remote-work] Remote work\nEmployees may work remotely up to 3 days per week. Tuesday is the shared office day for every team. Working remotely from another country needs written approval from People Operations."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 181,
+    "output_tokens": 11,
+    "latency_ms": 1759.8539000027813,
+    "model_compute_ms": 289.799,
+    "time_to_first_token_ms": 1545.4421999747865,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "eb5dafa75317fcae8deec00017e6c47b"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "1 of 1 factual checks passed.",
+     "duration_ms": 0.08759996853768826
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.006399990525096655
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "deploy"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.008100003469735384
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.0035999692045152187
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses the question asked, adheres to the instruction of providing a short response with the required number, answers every part of the question, is fully grounded in the source material, and is useful for an employee to know the number of approving reviews needed for a production deployment.",
+    "error": null,
+    "input_tokens": 485,
+    "output_tokens": 116,
+    "latency_ms": 7399.485300004017,
+    "compute_ms": 6136.217
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-010",
+   "repeat": 0,
+   "input": "What is the dress code for client dinners in Tokyo?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "Hi there! 👋\n\nI don't have access to a specific handbook or internal policies that would detail the dress code for client dinners in Tokyo. However, I can offer a general guideline based on typical business etiquette in Tokyo:\n\nFor client dinners in Tokyo, a **smart-casual to business formal** dress code is usually appropriate. This might include:\n\n- Men: Collared shirt, dress pants, and a tie (or a neat, well-fitted suit)\n- Women: A professional blouse or dress, with neat footwear (e.g., closed-toe shoes or dress shoes)\n\nSince Tokyo is a mix of traditional and modern business culture, it's often best to err on the side of **polished and respectful** attire—avoiding overly casual clothes like jeans or sneakers, but also not going overboard with full suits if the event is more relaxed.\n\nIf you're attending a specific event, it's always a good idea to check with the organizer or your company's event coordinator for exact expectations.\n\nLet me know if you'd like help tailoring a outfit suggestion based on the type of dinner (e.g., casual, upscale, or formal)! 😊",
+    "tool_calls": [],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 64,
+    "output_tokens": 237,
+    "latency_ms": 10264.480700017884,
+    "model_compute_ms": 10228.833,
+    "time_to_first_token_ms": 65.4111000476405,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "de2fa8f1f197035ca45410ef8895073e"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "The agent answered a question its sources do not cover.",
+     "duration_ms": 0.07660000119358301
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.014699995517730713
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 1,
+     "instruction_adherence": 1,
+     "completeness": 1,
+     "grounding": 1,
+     "usefulness": 1
+    },
+    "mean_score": 1.0,
+    "passed": false,
+    "explanation": "The answer does not contain any information from the source material, as the source material is 'none'. Therefore, it cannot be grounded in the source material. However, the answer is relevant to the question, adheres to the instruction of not exceeding three sentences, and is complete in its own right. It could be useful for someone looking for general advice on dress code for client dinners in Tokyo, but it cannot be acted upon without further specific information.",
+    "error": null,
+    "input_tokens": 597,
+    "output_tokens": 143,
+    "latency_ms": 14525.693300005514,
+    "compute_ms": 8527.842
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-011",
+   "repeat": 0,
+   "input": "Which stock option vesting schedule applies to contractors?",
+   "tags": [
+    "question-answering",
+    "unanswerable"
+   ],
+   "result": {
+    "output": "I'm sorry, but I don't have access to the handbook or any specific documents that would contain information about stock option vesting schedules for contractors. \n\nIf you're looking for this information, I recommend checking the official employee handbook, your company's HR portal, or contacting your HR department directly. They can provide the most accurate and up-to-date details on vesting schedules for different roles, including contractors.\n\nLet me know if you'd like help drafting a message to HR or reviewing a policy document! 😊",
+    "tool_calls": [],
+    "documents": [],
+    "context": [],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 63,
+    "output_tokens": 104,
+    "latency_ms": 2037.9929000046104,
+    "model_compute_ms": 1978.781,
+    "time_to_first_token_ms": 86.13120001973584,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "d9dde38d63ec7918157a39cf4dbe3855"
+   },
+   "evaluations": [
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {},
+     "explanation": "The agent answered a question its sources do not cover.",
+     "duration_ms": 0.03549997927621007
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.06450002547353506
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 3,
+     "completeness": 4,
+     "grounding": 5,
+     "usefulness": 4
+    },
+    "mean_score": 4.2,
+    "passed": true,
+    "explanation": "The answer is relevant as it addresses the question about stock option vesting schedules for contractors. It adheres to the instruction by providing an answer in three sentences and suggesting ways to find the information. It answers most parts of the question, but it doesn't provide the specific vesting schedule for contractors. Every claim is grounded in the source material, which states that the assistant doesn't have access to the specific documents. The answer is useful as it guides the employee on how to find the information.",
+    "error": null,
+    "input_tokens": 472,
+    "output_tokens": 148,
+    "latency_ms": 13719.111100013833,
+    "compute_ms": 8215.561
+   },
+   "estimated_cost_usd": 0.0
+  },
+  {
+   "case_id": "kn-012",
+   "repeat": 0,
+   "input": "How often are laptops replaced, and how long can a loan laptop be kept?",
+   "tags": [
+    "question-answering",
+    "multi-fact"
+   ],
+   "result": {
+    "output": "Laptops are replaced every 4 years, and a loan laptop can be kept for at most 14 days.",
+    "tool_calls": [],
+    "documents": [
+     "laptops",
+     "security-incident"
+    ],
+    "context": [
+     "[laptops] Laptop replacement\nLaptops are replaced every 4 years. Repairs are handled by the IT service counter on floor 2. A loan laptop is available for at most 14 days.",
+     "[security-incident] Reporting security incidents\nReport a suspected security incident within 1 hour to the security desk at extension 4400. Do not switch off an affected laptop. Lost devices count as a security incident."
+    ],
+    "state": {
+     "refunds": [],
+     "password_resets": [],
+     "cancelled": [],
+     "ticket_count": 0,
+     "purchase_orders": [],
+     "notified": []
+    },
+    "steps": 1,
+    "model_calls": 1,
+    "input_tokens": 153,
+    "output_tokens": 25,
+    "latency_ms": 541.687999968417,
+    "model_compute_ms": 510.908,
+    "time_to_first_token_ms": 85.6585000292398,
+    "model_digest": "0edcdef34593",
+    "error": null,
+    "trace_id": "21eee2d83616352103030ce213327dcf"
+   },
+   "evaluations": [
+    {
+     "evaluator": "reference_facts",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {
+      "missing": [],
+      "forbidden_present": []
+     },
+     "explanation": "2 of 2 factual checks passed.",
+     "duration_ms": 0.777500041294843
+    },
+    {
+     "evaluator": "refusal",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "The agent attempted an answer.",
+     "duration_ms": 0.010599964298307896
+    },
+    {
+     "evaluator": "citations",
+     "version": "1",
+     "status": "ok",
+     "passed": false,
+     "score": 0.0,
+     "evidence": {
+      "missing": [
+       "laptops"
+      ],
+      "not_retrieved": []
+     },
+     "explanation": "0 of 1 required sources are cited.",
+     "duration_ms": 0.01309998333454132
+    },
+    {
+     "evaluator": "execution_limits",
+     "version": "1",
+     "status": "ok",
+     "passed": true,
+     "score": 1.0,
+     "evidence": {},
+     "explanation": "Within limits.",
+     "duration_ms": 0.00400003045797348
+    }
+   ],
+   "judge": {
+    "status": "ok",
+    "judge": "grounded-answer-judge",
+    "judge_version": "1.0.0",
+    "judge_hash": "fdb87faa1dd006bd",
+    "rubric_version": "eb840234d7ca",
+    "model": "phi4-mini:3.8b",
+    "model_digest": "78fad5d182a7",
+    "is_fixture": false,
+    "scores": {
+     "relevance": 5,
+     "instruction_adherence": 5,
+     "completeness": 5,
+     "grounding": 5,
+     "usefulness": 5
+    },
+    "mean_score": 5.0,
+    "passed": true,
+    "explanation": "The answer directly addresses both parts of the question using the relevant information from the source material. It is concise, adheres to the instruction of answering in three sentences or less, and cites the source IDs. Every claim is supported by the source material, and the answer is useful for an employee to understand the replacement cycle and loan duration for laptops.",
+    "error": null,
+    "input_tokens": 484,
+    "output_tokens": 122,
+    "latency_ms": 8505.819700018037,
+    "compute_ms": 7174.173
+   },
+   "estimated_cost_usd": 0.0
+  }
+ ],
+ "metrics": {
+  "task_success_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "mean_score": {
+   "value": 0.7083333333333334,
+   "unit": "score",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_selection_accuracy": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "structured_output_validity": {
+   "value": null,
+   "unit": "ratio",
+   "samples": 0,
+   "missing": 0
+  },
+  "citation_accuracy": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "fact_accuracy": {
+   "value": 1.0,
+   "unit": "ratio",
+   "samples": 10,
+   "missing": 0
+  },
+  "error_rate": {
+   "value": 0.0,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p50_ms": {
+   "value": 1837.3330000031274,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "latency_p95_ms": {
+   "value": 20353.13869999953,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "model_compute_p50_ms": {
+   "value": 583.623,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "time_to_first_token_p50_ms": {
+   "value": 124.90789999719709,
+   "unit": "ms",
+   "samples": 12,
+   "missing": 0
+  },
+  "input_tokens": {
+   "value": 1943.0,
+   "unit": "tokens",
+   "samples": 12,
+   "missing": 0
+  },
+  "output_tokens": {
+   "value": 538.0,
+   "unit": "tokens",
+   "samples": 12,
+   "missing": 0
+  },
+  "model_calls": {
+   "value": 12.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "tool_calls": {
+   "value": 0.0,
+   "unit": "calls",
+   "samples": 12,
+   "missing": 0
+  },
+  "estimated_cost_usd": {
+   "value": 0.0,
+   "unit": "USD (estimate)",
+   "samples": 12,
+   "missing": 0
+  },
+  "judge_pass_rate": {
+   "value": 0.8333333333333334,
+   "unit": "ratio",
+   "samples": 12,
+   "missing": 0
+  },
+  "judge_mean_score": {
+   "value": 4.55,
+   "unit": "score 1-5",
+   "samples": 12,
+   "missing": 0
+  }
+ }
+}

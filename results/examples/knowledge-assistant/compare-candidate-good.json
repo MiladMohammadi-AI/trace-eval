@@ -1,0 +1,168 @@
+{
+ "comparison_id": "cmp-f422cd9b3b3e",
+ "created_at": "2026-12-29T14:26:38+00:00",
+ "baseline": {
+  "run_id": "run-20261229-142637-cbefd3",
+  "agent": "knowledge-assistant",
+  "version": "1.0.0",
+  "hash": "16ab795e579f5b28",
+  "suite": "knowledge",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "candidate": {
+  "run_id": "run-20261229-142638-d8396b",
+  "agent": "knowledge-assistant",
+  "version": "1.1.0",
+  "hash": "d6109b5009bdefdb",
+  "suite": "knowledge",
+  "split": "dev",
+  "dataset_version": "1.0.0",
+  "execution_kind": "deterministic_fixture"
+ },
+ "valid": true,
+ "invalid_reasons": [],
+ "notes": [],
+ "overall": "acceptable_variation",
+ "metrics": [
+  {
+   "metric": "task_success_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 0.9166666666666666,
+   "candidate": 0.9166666666666666,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "mean_score",
+   "outcome": "acceptable_variation",
+   "baseline": 0.9895833333333334,
+   "candidate": 0.9895833333333334,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "citation_accuracy",
+   "outcome": "acceptable_variation",
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 10,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "error_rate",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "relative": false,
+   "pairs": 12,
+   "explanation": "Within the configured tolerance."
+  },
+  {
+   "metric": "latency_p50_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 1.421449996996671,
+   "candidate": 1.4084000140428543,
+   "worsening": -0.009180754146392401,
+   "interval": [
+    -0.13929437876031545,
+    0.2685989641824996
+   ],
+   "relative": true,
+   "pairs": 12,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "latency_p95_ms",
+   "outcome": "acceptable_variation",
+   "baseline": 1.8411350029055025,
+   "candidate": 1.9379299686988813,
+   "worsening": 0.05257352971977957,
+   "interval": [
+    -0.30417026941768804,
+    0.3472178659692841
+   ],
+   "relative": true,
+   "pairs": 12,
+   "explanation": "The change is smaller than 10 ms, which is treated as noise."
+  },
+  {
+   "metric": "input_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 12 of 12 cases."
+  },
+  {
+   "metric": "output_tokens",
+   "outcome": "insufficient_evidence",
+   "baseline": null,
+   "candidate": null,
+   "worsening": null,
+   "interval": null,
+   "relative": false,
+   "pairs": 0,
+   "explanation": "The provider did not report this for 12 of 12 cases."
+  },
+  {
+   "metric": "estimated_cost_usd",
+   "outcome": "acceptable_variation",
+   "baseline": 0.0,
+   "candidate": 0.0,
+   "worsening": 0.0,
+   "interval": null,
+   "relative": true,
+   "pairs": 12,
+   "explanation": "Both are zero."
+  }
+ ],
+ "success_test": {
+  "lost": 0,
+  "gained": 0,
+  "p_value": 1.0
+ },
+ "config_changes": [
+  {
+   "path": "retrieval.title_weight",
+   "change": "changed",
+   "baseline": 1,
+   "candidate": 2
+  },
+  {
+   "path": "retrieval.top_k",
+   "change": "changed",
+   "baseline": 3,
+   "candidate": 4
+  }
+ ],
+ "regressed_cases": [],
+ "improved_cases": []
+}
