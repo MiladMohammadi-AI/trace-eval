@@ -1,0 +1,58 @@
+name: Agent quality gate
+
+# Make "Gate" a required status check in branch protection to block merges.
+on:
+  pull_request:
+    paths: ["configs/**", "datasets/**", "src/traceeval/**", ".github/workflows/agent-quality.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Gate (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: knowledge, gate: pull-request }
+          - { suite: support, gate: structured-output }
+          - { suite: automation, gate: pull-request }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -c requirements.lock -e .
+      # The baseline config comes from the target branch, so a pull request cannot lower its own bar.
+      - name: Read baseline and gate from the target branch
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: git worktree add ../base "$BASE"
+      - name: Evaluate baseline
+        run: traceeval run -a ../base/configs/agents/${{ matrix.suite }}-baseline.yaml -o out/baseline.json
+      - name: Evaluate candidate
+        run: traceeval run -a configs/agents/${{ matrix.suite }}-baseline.yaml -o out/candidate.json
+      - name: Apply gate
+        run: traceeval gate out/candidate.json -b out/baseline.json -c ../base/configs/gates/${{ matrix.gate }}.yaml -o out/gate.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "gate-${{ matrix.suite }}", path: out/ }
+
+  demonstration:
+    name: Gate rejects known regressions (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { suite: knowledge, gate: pull-request }
+          - { suite: support, gate: structured-output }
+          - { suite: automation, gate: pull-request }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -c requirements.lock -e .
+      - run: python scripts/gate_demo.py ${{ matrix.suite }} ${{ matrix.gate }}

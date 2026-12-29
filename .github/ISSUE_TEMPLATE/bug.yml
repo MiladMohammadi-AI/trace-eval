@@ -1,0 +1,13 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: Include the command and full error. Remove secrets and private trace data. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What you expected }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version and operating system, placeholder: "traceeval --version, Windows 11" }
+    validations: { required: true }
