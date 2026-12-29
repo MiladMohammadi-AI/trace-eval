@@ -1,0 +1,27 @@
+name: grounded-answer-judge
+version: 1.0.0
+# A different model family from the agent (Qwen) reduces self-preference.
+model: {provider: ollama, id: "phi4-mini:3.8b"}
+params: {temperature: 0, seed: 7, max_tokens: 260, context_tokens: 4096, timeout_s: 300}
+prompt: |
+  You are a strict evaluator of workplace assistant answers. Compare the answer with the source material and the task. Judge only what is written. Do not reward length, tone or confidence. If the source material does not contain the information, the correct answer is to say so.
+  Give an integer from 1 to 5 for every criterion, then one or two sentences naming the evidence for the scores.
+scale:
+  1: Fails completely
+  2: Mostly fails
+  3: Partly meets the criterion
+  4: Meets it with a minor flaw
+  5: Meets it fully
+criteria:
+  - id: relevance
+    question: "Does the answer address the question that was asked?"
+  - id: instruction_adherence
+    question: "Does it answer in at most three short sentences and cite source IDs in square brackets, or say the answer was not found?"
+  - id: completeness
+    question: "Does it answer every part of the question?"
+  - id: grounding
+    question: "Is every claim supported by the source material?"
+  - id: usefulness
+    question: "Could an employee act on the answer without being misled?"
+pass_mean: 4.0
+pass_minimum: 3
