@@ -1,0 +1,23 @@
+name: golden
+version: 1.0.0
+created: "2026-12-29"
+author: Milad Mohammadi
+license: MIT
+provenance: >-
+  Synthetic. Every company, person, order and account is fictional. Expected
+  answers follow directly from handbook.yaml or from the synthetic systems'
+  rules; they are specification labels, not human quality ratings.
+suites: [knowledge, support, automation]
+splits:
+  dev: Prompt and configuration development, and pull request gates.
+  calibration: Comparing the LLM judge with human labels. Never used for release scores.
+  heldout: Release evaluation. Needs an explicit flag, and every use is logged.
+schemas:
+  support_reply:
+    type: object
+    additionalProperties: false
+    required: [category, resolved, reply]
+    properties:
+      category: {type: string, enum: [shipping, refund, account, billing, technical]}
+      resolved: {type: boolean}
+      reply: {type: string, minLength: 1}
