@@ -11,7 +11,7 @@ Updated 29 December 2026. Evidence for each criterion is in the [final report](F
 | 4 Judge and humans | **Partly done** | The 24 labels are AI-assisted. Independent human labels are missing. |
 | 5 Regression and gates | Done | |
 | 6 API and dashboard | Done | |
-| 7 Delivery | Done | CI, quality gates and container verification pass on GitHub |
+| 7 Delivery | Done | CI, quality gates and container verification pass on GitHub and are required on `main` |
 
 ## Environment
 
@@ -25,6 +25,5 @@ Updated 29 December 2026. Evidence for each criterion is in the [final report](F
 
 ## Next steps
 
-1. Require the checks in branch protection.
-2. Ask independent people to label the 24 answers without AI help.
-3. Try a better judge or rubric as a new version, and collect new labels for it.
+1. Ask independent people to label the 24 answers without AI help.
+2. Try a better judge or rubric as a new version, and collect new labels for it.

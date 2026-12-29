@@ -62,6 +62,7 @@ latency, tokens and cost. Choose limits before you see the candidate's results.
     Pin a commit instead of `main` for repeatable builds.
 
 3. In the repository settings, add a branch protection rule and make this check **required**.
+   Do not add a `paths` filter to a required check: it would never start on other pull requests and would block them.
 
 Without step 3 a failed gate is only a red mark, and the pull request can still
 be merged. A gate also cannot stop a deployment that does not depend on it.

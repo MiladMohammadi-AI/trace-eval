@@ -5,9 +5,9 @@ This project follows [Semantic Versioning](https://semver.org) and
 
 ## [Unreleased]
 
-### 1.0.0 release candidate 1 (not tagged or published)
+## [1.0.0] - 2026-12-29
 
-#### Added
+### Added
 
 - OpenTelemetry SDK for agent, model, tool, retrieval and evaluation spans, using GenAI semantic conventions 0.1.0.
 - OTLP/HTTP ingestion (protobuf and JSON) with per-span validation and duplicate handling.
@@ -24,7 +24,7 @@ This project follows [Semantic Versioning](https://semver.org) and
 - Dashboard, CLI, HTTP API, Docker setup and documentation site.
 - Three runnable examples, benchmarks, charts and recorded results for fixture agents and a local language model.
 
-#### Fixed during development
+### Fixed during development
 
 - Spans could show 0.00 ms or the wrong order on Windows, because the system clock moves in coarse steps.
 - Latency changes under 10 ms were reported as regressions.

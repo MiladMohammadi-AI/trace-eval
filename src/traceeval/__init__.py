@@ -17,7 +17,7 @@ from traceeval.instrumentation import (
 )
 from traceeval.privacy import PrivacyPolicy
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 __all__ = [
     "PrivacyPolicy",
     "__version__",

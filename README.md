@@ -14,7 +14,7 @@ gives CI an exit code when quality drops.** It runs on your machine and needs no
 
 ![A trace, a prompt regression and a failed gate in the dashboard](assets/marketing/demo.gif)
 
-<p align="center"><a href="assets/marketing/demo.mp4">Video</a> · <a href="docs/getting-started.md">Getting started</a> · <a href="docs/results.md">All results</a> · <a href="docs/index.md">Documentation</a></p>
+<p align="center"><a href="assets/marketing/demo.mp4">Video</a> · <a href="docs/getting-started.md">Getting started</a> · <a href="docs/results.md">All results</a> · <a href="https://miladmohammadi-ai.github.io/trace-eval/">Documentation</a></p>
 
 ## Quick start
 

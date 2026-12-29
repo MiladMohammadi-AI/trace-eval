@@ -1,6 +1,6 @@
-# TraceEval 1.0.0 (draft)
+# TraceEval 1.0.0
 
-Draft for the first release. Nothing has been tagged or published.
+The first release.
 
 TraceEval traces AI agents with OpenTelemetry, tests every version against known cases, and
 gives CI an exit code when quality drops. It runs locally and needs no paid API.
@@ -27,4 +27,4 @@ These results cover one 4B agent model and one 3.8B judge on synthetic data. The
 - One shared token, no user roles, SQLite storage. Not meant as a shared production service.
 - The GenAI semantic conventions can still change.
 
-Full list: [limitations](limitations.md). All changes: [changelog](https://github.com/MiladMohammadi-AI/trace-eval/blob/main/CHANGELOG.md).
+Full list: [limitations](https://miladmohammadi-ai.github.io/trace-eval/limitations/). All changes: [changelog](https://github.com/MiladMohammadi-AI/trace-eval/blob/main/CHANGELOG.md).

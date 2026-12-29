@@ -1,6 +1,6 @@
 name: Publish documentation
 
-# Manual only. Enable GitHub Pages with "GitHub Actions" as the source first.
+# Manual only. GitHub Pages must use "GitHub Actions" as its source.
 on:
   workflow_dispatch:
 

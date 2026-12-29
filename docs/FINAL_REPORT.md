@@ -1,8 +1,8 @@
 # Final report
 
-TraceEval 1.0.0 release candidate 1, 29 December 2026. Maintainer: Milad Mohammadi.
+TraceEval 1.0.0, 29 December 2026. Maintainer: Milad Mohammadi.
 
-**Status:** release candidate. The source code is public. No version has been tagged or released. Twenty-five of 26
+**Status:** first public release. Twenty-five of 26
 acceptance criteria pass. Independent human agreement is not measured (NOT VERIFIED).
 
 ## Acceptance criteria
@@ -233,12 +233,11 @@ independent audit. See [Privacy and security](privacy-security.md).
 
 ## 30. Discoverability
 
-Description, topics and settings are prepared and not applied. Release notes are drafted in
-`docs/RELEASE_NOTES.md`.
+The repository description and topics are set. The release notes are in `docs/RELEASE_NOTES.md`.
 
 ## 31. Documentation
 
-`mkdocs build --strict` passes. The Pages workflow is manual and has not been run.
+`mkdocs build --strict` passes. The site is on [GitHub Pages](https://miladmohammadi-ai.github.io/trace-eval/) and is published by a manual workflow.
 
 ## 32. Research report
 
@@ -273,18 +272,17 @@ See [Limitations](limitations.md).
 ## 38. Git
 
 The public `main` branch continues the original first commit, which was not changed. Before the first push, the last
-commits were made again without the reviewer's name in the label file. The earlier local version was kept. No
-tag, release or documentation site has been published.
+commits were made again without the reviewer's name in the label file. The earlier local version was kept.
+The release is tagged `v1.0.0`. The recorded results were made with 1.0.0rc1 and keep that label.
 
 ## 39. Release readiness
 
-Suitable as a public release candidate. CI, quality gates and container verification pass on GitHub.
-**Not production-ready** as a shared service. Tagging 1.0.0, the documentation site and any announcement wait for
-the maintainer's approval.
+Suitable as a first public release. CI, quality gates and container verification pass on GitHub and are
+required before a pull request can be merged. Administrators can bypass this rule.
+**Not production-ready** as a shared service.
 
 ## 40. Recommended next steps
 
-1. Require the checks in branch protection. Until then, a failed gate does not block a merge.
-2. Ask independent people to label the 24 answers without AI help.
-3. Try a stronger judge as a new version and collect new labels.
-4. Add real, anonymised failures to a new dataset version.
+1. Ask independent people to label the 24 answers without AI help.
+2. Try a stronger judge as a new version and collect new labels.
+3. Add real, anonymised failures to a new dataset version.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "traceeval"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Observability and continuous evaluation for AI agents, built on OpenTelemetry"
 readme = "README.md"
 license = "MIT"

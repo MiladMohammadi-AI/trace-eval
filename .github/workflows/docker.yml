@@ -6,7 +6,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [Dockerfile, .dockerignore, docker-compose.yml, "collectors/**", "src/**", "frontend/**", requirements.lock, scripts/verify_container.sh, .github/workflows/docker.yml]
 
 permissions:
   contents: read

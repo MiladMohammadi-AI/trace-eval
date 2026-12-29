@@ -1,11 +1,10 @@
 name: Agent quality gate
 
-# Make "Gate" a required status check in branch protection to block merges.
+# Runs on every pull request, because a required check that never starts blocks the merge.
 on:
   push:
     branches: [main]
   pull_request:
-    paths: ["configs/**", "datasets/**", "src/traceeval/**", ".github/workflows/agent-quality.yml"]
   workflow_dispatch:
 
 permissions:
