@@ -21,7 +21,7 @@ from traceeval.report import format_metric
 from traceeval.runner import RunRecord
 
 ROOT = Path(__file__).resolve().parents[1]
-CHARTS = ROOT / "assets" / "charts"
+CHARTS = ROOT / "docs" / "assets" / "charts"
 LLM = ROOT / "results" / "llm"
 EXAMPLES = ROOT / "results" / "examples"
 SURFACE, TEXT, MUTED, GRID = "#111827", "#e6edf7", "#9aa8bd", "#243047"
@@ -66,7 +66,7 @@ def quality(runs: dict[str, dict[str, RunRecord]]) -> None:
         axis.set_ylim(0, 115)
         axis.set_yticks(range(0, 101, 25), [f"{t}%" for t in range(0, 101, 25)])
         axis.grid(axis="y")
-    axes[0].text(-0.42, 92, "Gate minimum 90%", color=MUTED, fontsize=10)
+    axes[2].text(2.42, 92, "Gate minimum 90%", color=MUTED, fontsize=10, ha="right")
     figure.subplots_adjust(left=0.065, right=0.98, top=0.82, bottom=0.21, wspace=0.12)
     finish(
         figure,
@@ -84,11 +84,11 @@ def llm_quality(pairs: dict[str, tuple[RunRecord, RunRecord]]) -> None:
     figure, axes = plt.subplots(1, len(pairs), figsize=(11, 5), sharey=True, squeeze=False)
     for axis, (split, runs) in zip(axes[0], pairs.items(), strict=True):
         for offset, run, color, label in (
-            (-0.19, runs[0], BASELINE, "Grounded prompt"),
-            (0.19, runs[1], CANDIDATE, "Friendly prompt"),
+            (-0.165, runs[0], BASELINE, "Grounded prompt"),
+            (0.165, runs[1], CANDIDATE, "Friendly prompt"),
         ):
             points = [(i + offset, value(run, k)) for i, k in enumerate(names) if value(run, k) is not None]
-            bars = axis.bar([p[0] for p in points], [p[1] for p in points], width=0.35, color=color, label=label)
+            bars = axis.bar([p[0] for p in points], [p[1] for p in points], width=0.3, color=color, label=label)
             axis.bar_label(bars, fmt="%.0f%%", padding=3, color=TEXT, fontsize=10.5)
         axis.set_xticks(range(len(names)), list(names.values()))
         axis.set_title(f"{split} ({len(runs[0].dataset['case_ids'])} cases)", loc="left")
@@ -135,7 +135,7 @@ def latency(automation: dict[str, RunRecord], pair: tuple[RunRecord, RunRecord])
     strip(right, compute, [BASELINE, CANDIDATE])
     right.set_title("Local model, compute time only", loc="left")
     right.set_xlabel("ms reported by the model server")
-    figure.subplots_adjust(left=0.15, right=0.98, top=0.83, bottom=0.22, wspace=0.27)
+    figure.subplots_adjust(left=0.165, right=0.98, top=0.83, bottom=0.22, wspace=0.27)
     finish(
         figure,
         "latency-distribution",
@@ -243,6 +243,37 @@ def agreement() -> str:
     return f"{report['labelled_items']} answers, {report['reviewers']} reviewer(s).\n\n| Metric | Value |\n|---|---:|\n{rows}\n\n{notes}"
 
 
+def judge_and_rules() -> str:
+    lines = [
+        "| Answers | Rules pass, judge passes | Rules pass, judge fails | Rules fail, judge passes | Rules fail, judge fails |"
+    ]
+    lines += ["|---|---:|---:|---:|---:|"]
+    for prompt, name in (("Grounded prompt", "baseline"), ("Friendly prompt", "candidate")):
+        counts = dict.fromkeys(((True, True), (True, False), (False, True), (False, False)), 0)
+        for path in sorted(LLM.glob(f"knowledge-{name}-*.json")):
+            for case in load(path).cases:
+                if case.judge and case.judge.passed is not None:
+                    counts[case.success, case.judge.passed] += 1
+        lines.append(f"| {prompt} ({sum(counts.values())}) | " + " | ".join(str(n) for n in counts.values()) + " |")
+    return "\n".join(lines) + "\n\nThe rules check citations and exact refusals. This is not agreement with people."
+
+
+def heldout_fixtures() -> list[str]:
+    lines = [
+        "### Held-out split",
+        "",
+        "| Suite | Cases | Baseline success | Regressed candidate success |",
+        "|---|---:|---:|---:|",
+    ]
+    for suite in ("knowledge", "support", "automation"):
+        first, second = (
+            load(ROOT / f"results/heldout-fixture/{suite}-{v}.json") for v in ("baseline", "candidate-regressed")
+        )
+        rates = " | ".join(format_metric(r.metrics["task_success_rate"]) for r in (first, second))
+        lines.append(f"| {suite} | {len(first.cases)} | {rates} |")
+    return [*lines, ""]
+
+
 def table(baseline: RunRecord, candidate: RunRecord) -> str:
     comparison = {m.metric: m for m in compare_runs(baseline, candidate).metrics}
     lines = ["| Metric | Baseline | Candidate | Outcome |", "|---|---:|---:|---|"]
@@ -294,6 +325,7 @@ def main() -> None:
             "",
         ]
         text += [f"Gate exit codes: good candidate {good['exit_code']}, regressed candidate {gate['exit_code']}.", ""]
+    text += heldout_fixtures()
     text += ["## Local language model", "", "Wall-clock latency includes waiting for a shared GPU.", ""]
     for title, (first, second) in pairs.items():
         text += [f"### {title}: grounded prompt and friendly prompt", "", table(first, second), ""]
@@ -314,7 +346,8 @@ def main() -> None:
     robustness = json.loads((LLM / "judge-robustness.json").read_text(encoding="utf-8"))["summary"]
     text += ["", "## Judge under manipulation", "", "| Measure | Value |", "|---|---:|"]
     text += [f"| {k.replace('_', ' ')} | {v} |" for k, v in robustness.items() if not isinstance(v, dict | str)]
-    text += ["", "## Human and judge agreement", "", agreement(), ""]
+    text += ["", "## Judge and rule-based checks", "", judge_and_rules(), ""]
+    text += ["## Human and judge agreement", "", agreement(), ""]
     bench = json.loads((ROOT / "results/benchmarks.json").read_text(encoding="utf-8"))
     overhead, ingest = bench["span_overhead"], bench["ingestion"]
     text += ["## Platform performance", "", "| Measure | Value |", "|---|---:|"]

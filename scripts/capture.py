@@ -23,6 +23,7 @@ def targets(base: str) -> dict[str, str]:
     trace = max(traces, key=lambda t: (t["error_count"] > 0 and t["status"] == "ok", t["span_count"]))
     comparisons = api.get("/comparisons").json()
     worst = max(comparisons, key=lambda c: (c["overall"] == "regression", len(c["regressed_cases"])))
+    support = next(c for c in comparisons if c["overall"] == "regression" and c["candidate"]["suite"] == "support")
     runs = api.get("/runs").json()["items"]
     run = next((r for r in runs if r["execution_kind"] == "llm" and r["has_judge"]), runs[0])
     return {
@@ -32,6 +33,7 @@ def targets(base: str) -> dict[str, str]:
         "runs": "/runs",
         "run-detail": f"/runs/{run['run_id']}",
         "regressions": f"/regressions?id={worst['comparison_id']}",
+        "regression-support": f"/regressions?id={support['comparison_id']}",
         "quality-gates": "/gates",
         "datasets": "/datasets",
         "human-evaluation": "/annotate",
@@ -54,6 +56,9 @@ def shoot(job: tuple[str, str, Path, bool]) -> str:
         page.goto(url, wait_until="networkidle")
         page.wait_for_function("!document.body.innerText.includes('Loading…')")
         page.wait_for_timeout(300)
+        if name.startswith("regression"):
+            page.locator("text=exact McNemar").first.evaluate("e => scrollTo(0, e.closest('.panel').offsetTop - 24)")
+            page.wait_for_timeout(200)
         page.screenshot(path=out / f"{name}.png")
         wide = page.evaluate("document.documentElement.scrollWidth > innerWidth")
         browser.close()
