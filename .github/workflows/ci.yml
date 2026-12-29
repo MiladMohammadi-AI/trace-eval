@@ -36,7 +36,7 @@ jobs:
         name: [Telemetry, Evaluation, Regression and gates, API integration]
         include:
           - { name: Telemetry, files: tests/test_telemetry.py }
-          - { name: Evaluation, files: tests/test_evaluation.py tests/test_datasets_agents.py }
+          - { name: Evaluation, files: tests/test_evaluation.py tests/test_datasets_agents.py tests/test_review_export.py tests/test_repository.py }
           - { name: Regression and gates, files: tests/test_regression_gate.py }
           - { name: API integration, files: tests/test_api.py }
     steps:
