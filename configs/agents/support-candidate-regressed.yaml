@@ -1,0 +1,14 @@
+name: support-agent
+version: 1.2.0
+description: Intentional regression that shortens tool descriptions until they are ambiguous.
+suite: support
+model: {provider: fixture, id: "fixture-router-1"}
+prompt: {name: support, version: "1", file: ../prompts/support-v1.md}
+max_steps: 4
+tools:
+  lookup_order: "Order tool."
+  issue_refund: "Refund tool."
+  reset_password: "Account tool."
+  check_subscription: "Subscription tool."
+  cancel_subscription: "Subscription management tool."
+  create_ticket: "Ticket tool."

@@ -1,0 +1,14 @@
+name: support-agent
+version: 1.1.0
+description: Adds failure wording to the ticket tool description.
+suite: support
+model: {provider: fixture, id: "fixture-router-1"}
+prompt: {name: support, version: "1", file: ../prompts/support-v1.md}
+max_steps: 4
+tools:
+  lookup_order: "Look up order status: where an order or package is, shipping, shipped, delivery, delivered, track."
+  issue_refund: "Refund an order: return money or payment for a broken or damaged order."
+  reset_password: "Reset an account password when a customer forgot it, is locked or cannot log in."
+  check_subscription: "Check a subscription account: current plan, active status and renewal date, when it renews."
+  cancel_subscription: "Cancel or end a subscription service and stop billing."
+  create_ticket: "Create a ticket for a technical error, bug, crash or broken feature in the app, such as when something fails or crashes."

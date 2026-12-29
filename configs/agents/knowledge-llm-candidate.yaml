@@ -1,0 +1,8 @@
+name: knowledge-assistant
+version: 2.1.0
+description: Intentional regression that replaces the grounded prompt with a friendly one.
+suite: knowledge
+model: {provider: ollama, id: "qwen3:4b-instruct"}
+prompt: {name: knowledge, version: "2", file: ../prompts/knowledge-v2.md}
+retrieval: {top_k: 3, min_score: 0.05, title_weight: 1}
+max_steps: 2

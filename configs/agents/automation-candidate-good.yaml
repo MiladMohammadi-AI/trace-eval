@@ -1,0 +1,14 @@
+name: automation-agent
+version: 1.1.0
+description: Allows a second retry for transient tool failures.
+suite: automation
+model: {provider: fixture, id: fixture-planner-1}
+prompt: {name: automation, version: "1", file: ../prompts/automation-v1.md}
+retry: {max_attempts: 3}
+max_steps: 8
+tools:
+  check_inventory: "Check inventory stock level for a product."
+  get_supplier: "Find the supplier of a product."
+  create_purchase_order: "Order units: create a purchase order."
+  get_sales_report: "Sales report for a region."
+  send_notification: "Notify a team with a message."
