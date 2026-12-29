@@ -1,0 +1,67 @@
+site_name: TraceEval
+site_description: Observability and continuous evaluation for AI agents, built on OpenTelemetry
+site_url: https://miladmohammadi-ai.github.io/trace-eval/
+repo_url: https://github.com/MiladMohammadi-AI/trace-eval
+repo_name: trace-eval
+copyright: MIT License, Milad Mohammadi
+theme:
+  name: material
+  logo: assets/mark.svg
+  favicon: assets/mark.svg
+  font: false
+  palette:
+    - { scheme: slate, primary: black, accent: cyan, toggle: { icon: material/weather-sunny, name: Switch to light mode } }
+    - { scheme: default, primary: black, accent: deep purple, toggle: { icon: material/weather-night, name: Switch to dark mode } }
+  features: [navigation.sections, navigation.top, content.code.copy, search.suggest, search.highlight]
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc: { permalink: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+validation: { links: { not_found: warn, anchors: warn } }
+exclude_docs: |
+  LINKEDIN_POST.md
+  CV_DESCRIPTION.md
+  INTERVIEW_GUIDE.md
+nav:
+  - Home: index.md
+  - Start:
+      - Getting started: getting-started.md
+      - Installation: installation.md
+      - Use cases: use-cases.md
+  - Observe:
+      - OpenTelemetry fundamentals: opentelemetry.md
+      - Instrumentation guide: instrumentation.md
+      - Trace collection: trace-collection.md
+      - Agent integration: agent-integration.md
+  - Evaluate:
+      - Golden datasets: golden-datasets.md
+      - Deterministic evaluators: evaluators.md
+      - LLM judges: llm-judge.md
+      - Human annotation: human-annotation.md
+      - Judge calibration: judge-calibration.md
+      - Methodology: methodology.md
+  - Decide:
+      - Regression detection: regression-detection.md
+      - CI quality gates: quality-gates.md
+      - Latency and cost: latency-and-cost.md
+  - Reference:
+      - SDK: sdk.md
+      - CLI: cli.md
+      - API: api.md
+      - Architecture: architecture.md
+      - Privacy and security: privacy-security.md
+      - Limitations: limitations.md
+      - FAQ: faq.md
+  - Project:
+      - Research report: RESEARCH_REPORT.md
+      - Learning guide: LEARNING_GUIDE.md
+      - Final report: FINAL_REPORT.md
+      - Acceptance criteria: ACCEPTANCE_CRITERIA.md
+      - Progress: PROGRESS.md
+      - Roadmap: ROADMAP.md
+      - Contributing: contributing.md
