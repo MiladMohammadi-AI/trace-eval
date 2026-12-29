@@ -54,18 +54,30 @@ def recorded(versions: tuple[str, ...] = ("baseline", "candidate")) -> list[dict
 
 def stage(name: str, jobs: list[tuple[str, Any]], work: Any) -> None:
     path = OUT / f"{name}.jsonl"
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    done = {json.loads(line)["id"] for line in lines}
-    with path.open("a", encoding="utf-8", newline="\n") as file:
-        for key, job in jobs:
-            if key not in done:
-                file.write(json.dumps({"id": key, **work(job)}, ensure_ascii=False) + "\n")
+    failures = 0
+    for _ in range(4):
+        lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        done = {json.loads(line)["id"] for line in lines}
+        with path.open("a", encoding="utf-8", newline="\n") as file:
+            for key, job in jobs:
+                if key in done:
+                    continue
+                row = {"id": key, **work(job)}
+                error = str(row.get("error") or row.get("judge", {}).get("error") or "")
+                if "ModelError" in error or "HTTP" in error or "Timeout" in error:
+                    failures += 1  # The server was busy. This is not an answer, so try again later.
+                    print(time.strftime("%H:%M:%S"), name, key, error, flush=True)
+                    continue
+                file.write(json.dumps(row, ensure_ascii=False) + "\n")
                 file.flush()
-    print(time.strftime("%H:%M:%S"), name, len(jobs), "complete", flush=True)
+                done.add(key)
+        if len(done) >= len(jobs):
+            break
+    print(time.strftime("%H:%M:%S"), name, f"{len(done)} of {len(jobs)}, {failures} failed calls retried", flush=True)
 
 
 def replicate() -> None:
-    client = httpx.Client(base_url="http://127.0.0.1:11434", timeout=300)
+    client = httpx.Client(base_url="http://127.0.0.1:11434", timeout=900)
     jobs = [
         (f"{prompt}:{seed}:{row['case']}", (prompt, seed, row))
         for prompt in PROMPTS
@@ -110,6 +122,8 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     wanted = set(sys.argv[1:]) or {"A", "B0", "B1", "B2", "B3", "B4", "B5"}
     base = load_judge_config(ROOT / "configs/judges/grounded-answer.yaml")
+    # A longer wait than the recorded judge, because other programs share the model server.
+    base = base.model_copy(update={"params": base.params.model_copy(update={"timeout_s": 900})})
     rows = recorded()
     answerable = [r for r in rows if r["answerable"]]
     if "A" in wanted:

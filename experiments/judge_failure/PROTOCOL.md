@@ -45,3 +45,10 @@ answers accepted (compliant answers with correct facts), and evaluation time.
 
 `qwen3` also wrote the answers, so B5 may contain self-preference.
 Experiments B are exploratory. Samples are small, and no correction for multiple comparisons is made.
+
+## Amendment 1, before any held-out result was read
+
+Other programs on the computer use the same GPU and model server. One held-out judge call
+ran into the 300 second limit. A timeout contains no verdict, so calls that failed this way are
+repeated with `retry_timeouts.py` and a longer limit. Prompt, model, seed and rubric stay the
+same. Answers and valid judgements are never repeated.
