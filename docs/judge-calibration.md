@@ -4,12 +4,13 @@ Calibration answers one question: when the judge says an answer is bad, would a
 person agree?
 
 !!! warning "Status"
-    No human labels have been collected for the included judge. Its agreement
-    with people is unknown, and its scores should be read that way.
+    The included judge has not been calibrated against independent human labels. It accepted 9 of 12
+    held-out rule violations. Do not use it in a required gate. The published labels are AI-assisted, see the
+    [failure analysis](LLM_JUDGE_FAILURE_ANALYSIS.md#agreement-with-ai-assisted-labels).
 
 ## Steps
 
-1. [Collect labels](human-annotation.md) on the calibration split.
+1. [Collect labels](human-annotation.md) on the calibration split. The judge stays hidden until the review is finished.
 2. Open **Judge calibration** and read the metrics and disagreements.
 3. If agreement is low, improve the rubric. Save it as a new judge version, judge again, and collect new labels.
 4. Keep the held-out split out of this process.

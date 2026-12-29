@@ -24,9 +24,7 @@ markdown_extensions:
         - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
 validation: { links: { not_found: warn, anchors: warn } }
 exclude_docs: |
-  LINKEDIN_POST.md
-  CV_DESCRIPTION.md
-  INTERVIEW_GUIDE.md
+  RELEASE_NOTES.md
 nav:
   - Home: index.md
   - Start:
@@ -44,6 +42,7 @@ nav:
       - LLM judges: llm-judge.md
       - Human annotation: human-annotation.md
       - Judge calibration: judge-calibration.md
+      - Judge failure analysis: LLM_JUDGE_FAILURE_ANALYSIS.md
       - Methodology: methodology.md
   - Decide:
       - Regression detection: regression-detection.md
@@ -58,6 +57,7 @@ nav:
       - Limitations: limitations.md
       - FAQ: faq.md
   - Project:
+      - Results: results.md
       - Research report: RESEARCH_REPORT.md
       - Learning guide: LEARNING_GUIDE.md
       - Final report: FINAL_REPORT.md

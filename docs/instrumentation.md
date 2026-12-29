@@ -43,7 +43,7 @@ Spans that use the GenAI attribute names are recognised as agent, model, tool or
 retrieval steps. Other spans are stored and shown as "other".
 
 If your SDK only speaks gRPC, put an OpenTelemetry Collector in between.
-`collectors/collector.yaml` is a working configuration.
+`collectors/collector.yaml` is an example configuration that has not been run yet.
 
 ## Continue a trace in another service
 

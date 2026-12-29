@@ -1,6 +1,7 @@
 # Human annotation
 
 People label answers so that the LLM judge can be checked. TraceEval never creates labels.
+Decide on your own, **without an AI assistant**. Otherwise you compare one model with another.
 
 ## Label the prepared answers
 
@@ -38,35 +39,31 @@ These controls cover the dashboard. The recorded files in the repository contain
 judge's scores, and a reviewer who opens them is no longer blind. A reviewer name is
 a statement, not proof of identity.
 
-## Known bias in the first review
+## Provenance of the published labels
 
-The first reviewer is the project's maintainer, who was not fully blind. Before
-labelling, they had been told that:
+`results/ai-assisted-labels.json` holds 24 labels by the project's maintainer. They are **AI-assisted
+human annotation**, not independent human evaluation:
 
-- the judge accepted 21 of 24 answers that broke a rule, most of them answers without citations;
-- the judge rejected the correct refusals;
-- the friendlier prompt was the one that lost the citations.
+- The reviewer used ChatGPT for some labels. It is not recorded which, so the whole set is classified this way.
+- The reviewer wrote the rules and had been told the aggregate results before labelling: the judge accepted 21 of 24 violations and rejected the correct refusals.
+- 11 of 23 labels were saved 4 seconds or less after the one before.
 
-They had not been shown the judge's verdict for individual answers on the page. Knowing the
-totals can still push labels in either direction: stricter on missing citations, or more
-forgiving to avoid that. The size of this effect cannot be measured with one reviewer.
+An earlier attempt was entered under the name of an AI assistant, about one label per second. It is kept in
+`results/ai-reviewer-labels.json` and never counted as human. After that attempt, the first page could show the judge's
+verdicts. The second attempt started on an empty page.
 
-During the first attempt, 24 labels were entered under the name "Claude AI", about one per second. They
-are kept in `results/ai-reviewer-labels.json` as AI labels and are **not used as human labels**.
-The reviewer then started again on an empty page. In between, they had seen the aggregate held-out results, and
-the first page could show the judge's verdicts.
-
-The labels are one informed person's judgement. They are **not a human consensus**, and
-agreement between people is unknown. An independent second reviewer would be the best next step.
+No score, answer or reason was changed. Reviewer names were replaced in the published files. The originals stay
+on the maintainer's computer, and `labels_sha256` is the checksum of the original labels.
 
 ## Export the labels
 
 ```bash
-python scripts/export_labels.py "Your Name"
+python scripts/export_labels.py "Your Name" independent     # or: ai-assisted
 ```
 
-This copies a finished review to `results/human-labels.json` with a checksum and the
-bias note above. The script stops instead of overwriting labels that differ.
+Independent labels go to `results/human-labels.json`, assisted ones to `results/ai-assisted-labels.json`.
+The script replaces the name and stops instead of overwriting labels that differ. TraceEval cannot
+check whether a reviewer used an AI assistant. It depends on an honest answer.
 
 ## How many labels
 
