@@ -1,0 +1,29 @@
+# Receives OTLP over gRPC and HTTP, removes obvious secrets, and forwards to TraceEval and Jaeger.
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+
+processors:
+  memory_limiter: { check_interval: 1s, limit_mib: 256 }
+  attributes/remove_credentials:
+    actions:
+      - { key: http.request.header.authorization, action: delete }
+      - { key: http.request.header.cookie, action: delete }
+  batch: { timeout: 2s }
+
+exporters:
+  otlphttp/traceeval:
+    endpoint: http://traceeval:8321
+    headers: { Authorization: "Bearer ${env:TRACEEVAL_API_TOKEN}" }
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls: { insecure: true }
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/remove_credentials, batch]
+      exporters: [otlphttp/traceeval, otlp/jaeger]

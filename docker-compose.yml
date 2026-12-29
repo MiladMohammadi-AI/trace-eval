@@ -1,0 +1,40 @@
+services:
+  traceeval:
+    build: .
+    ports:
+      # Published on this machine only. Set TRACEEVAL_API_TOKEN before changing the address.
+      - "127.0.0.1:8321:8321"
+    environment:
+      TRACEEVAL_API_TOKEN: ${TRACEEVAL_API_TOKEN:-}
+      # Allows the container to listen on its own network without a token.
+      TRACEEVAL_CONTAINER_LOOPBACK: "1"
+      TRACEEVAL_ALLOWED_HOSTS: 127.0.0.1,localhost,traceeval
+      TRACEEVAL_RETENTION_DAYS: ${TRACEEVAL_RETENTION_DAYS:-30}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["traceeval-data:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Optional: docker compose --profile collector up
+  collector:
+    profiles: [collector]
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otel/config.yaml"]
+    environment:
+      TRACEEVAL_API_TOKEN: ${TRACEEVAL_API_TOKEN:-}
+    volumes: ["./collectors/collector.yaml:/etc/otel/config.yaml:ro"]
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    depends_on: { traceeval: { condition: service_healthy } }
+
+  # Optional second trace viewer: http://127.0.0.1:16687
+  jaeger:
+    profiles: [collector]
+    image: jaegertracing/jaeger:2.23.0
+    ports: ["127.0.0.1:16687:16686"]
+
+volumes:
+  traceeval-data:
