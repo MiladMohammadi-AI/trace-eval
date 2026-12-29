@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TraceEval
+/data/
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+frontend/dist/
+/site/
