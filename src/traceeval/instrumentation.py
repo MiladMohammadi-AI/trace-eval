@@ -16,8 +16,10 @@ from __future__ import annotations
 import functools
 import inspect
 import json
+import time
 from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, ParamSpec, TypeVar, cast
 
 from opentelemetry import propagate, trace
@@ -41,6 +43,24 @@ R = TypeVar("R")
 
 _provider: TracerProvider | None = None
 _policy = PrivacyPolicy()
+_muted: ContextVar[bool] = ContextVar("traceeval_muted", default=False)
+# The Windows wall clock can tick as slowly as every 1 to 15 ms. Adding a high-resolution
+# counter to one wall-clock reading keeps short spans measurable and correctly ordered.
+_clock_offset = time.time_ns() - time.perf_counter_ns()
+
+
+def _now() -> int:
+    return _clock_offset + time.perf_counter_ns()
+
+
+@contextmanager
+def muted() -> Iterator[None]:
+    """Record nothing inside this block. Used for warm-up calls."""
+    token = _muted.set(True)
+    try:
+        yield
+    finally:
+        _muted.reset(token)
 
 
 class RedactingExporter(SpanExporter):
@@ -96,7 +116,8 @@ def init(
     environment variables apply. ``set_global`` also registers the provider for other
     OpenTelemetry instrumentations; OpenTelemetry allows that only once per process.
     """
-    global _provider, _policy
+    global _provider, _policy, _clock_offset
+    _clock_offset = time.time_ns() - time.perf_counter_ns()
     if _provider is not None:
         _provider.shutdown()
     _policy = policy or PrivacyPolicy()
@@ -123,6 +144,8 @@ def flush() -> bool:
 
 
 def _tracer() -> trace.Tracer:
+    if _muted.get():
+        return trace.NoOpTracer()
     if _provider is not None:
         return _provider.get_tracer("traceeval")
     return trace.get_tracer("traceeval")
@@ -154,22 +177,23 @@ def span(
     context: Context | None = None,
 ) -> Iterator[Span]:
     """Start a span and record any exception as an error status."""
-    with _tracer().start_as_current_span(
-        name, context=context, kind=kind, record_exception=False, set_status_on_exception=False
-    ) as current:
-        set_attributes(current, attributes or {})
-        try:
+    current = _tracer().start_span(name, context=context, kind=kind, start_time=_now())
+    set_attributes(current, attributes or {})
+    try:
+        with trace.use_span(current, end_on_exit=False, record_exception=False, set_status_on_exception=False):
             yield current
-        except Exception as error:
-            mark_error(current, error)
-            raise
+    except Exception as error:
+        mark_error(current, error)
+        raise
+    finally:
+        current.end(_now())
 
 
 def mark_error(current: Span, error: BaseException | str, error_type: str | None = None) -> None:
     kind = error_type or (type(error).__name__ if isinstance(error, BaseException) else "error")
     current.set_attribute(sc.ERROR_TYPE, kind)
     current.set_status(Status(StatusCode.ERROR, _policy.text(str(error))))
-    current.add_event("exception", {"exception.type": kind, "exception.message": _policy.text(str(error))})
+    current.add_event("exception", {"exception.type": kind, "exception.message": _policy.text(str(error))}, _now())
 
 
 @contextmanager
@@ -332,7 +356,7 @@ def record_evaluation(
         attributes[sc.EVALUATION_LABEL] = label
     if explanation:
         attributes[sc.EVALUATION_EXPLANATION] = _policy.text(explanation)
-    (target or trace.get_current_span()).add_event(sc.EVALUATION_EVENT, attributes)
+    (target or trace.get_current_span()).add_event(sc.EVALUATION_EVENT, attributes, _now())
 
 
 def inject_context(headers: MutableMapping[str, str]) -> MutableMapping[str, str]:

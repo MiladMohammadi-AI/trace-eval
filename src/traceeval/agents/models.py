@@ -98,7 +98,8 @@ class OllamaModel:
         try:
             with self._client.stream("POST", "/api/chat", json=body, timeout=params.timeout_s) as response:
                 if response.status_code != 200:
-                    raise ModelError(f"Ollama returned HTTP {response.status_code}")
+                    reason = response.read().decode(errors="replace")[:200]
+                    raise ModelError(f"Ollama returned HTTP {response.status_code}: {reason}")
                 for line in response.iter_lines():
                     if not line:
                         continue

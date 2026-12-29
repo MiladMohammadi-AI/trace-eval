@@ -82,6 +82,16 @@ def test_latency_is_not_compared_across_machines(runs):
     assert result.valid and metric(result, "latency_p95_ms").outcome is Outcome.INVALID
 
 
+def test_tiny_latency_changes_are_noise(runs):
+    base, slow, slower = (copy.deepcopy(runs["support-baseline"]) for _ in range(3))
+    for index, case in enumerate(base.cases):
+        case.result.latency_ms = 4.0
+        slow.cases[index].result.latency_ms = 7.0
+        slower.cases[index].result.latency_ms = 54.0
+    assert metric(compare_runs(base, slow), "latency_p50_ms").outcome is Outcome.ACCEPTABLE
+    assert metric(compare_runs(base, slower), "latency_p50_ms").outcome is Outcome.REGRESSION
+
+
 def test_latency_is_not_compared_when_waiting_dominates(runs):
     base = copy.deepcopy(runs["support-baseline"])
     for case in base.cases:

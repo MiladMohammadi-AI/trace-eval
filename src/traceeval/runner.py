@@ -255,7 +255,7 @@ def run_evaluation(
 
 
 def runner_warmup(agent: Agent, case: Case) -> None:
-    with otel.span("warmup", attributes={sc.KIND: "warmup"}):
+    with otel.muted():
         agent.run(case.input)
 
 

@@ -31,6 +31,8 @@ class Tolerance(BaseModel):
     warn: float = Field(ge=0)
     fail: float = Field(ge=0)
     relative: bool = False
+    # Smaller absolute changes are noise, whatever their relative size.
+    floor: float = Field(default=0, ge=0)
 
 
 DEFAULT_TOLERANCES: dict[str, Tolerance] = {
@@ -40,9 +42,9 @@ DEFAULT_TOLERANCES: dict[str, Tolerance] = {
     "structured_output_validity": Tolerance(warn=0.01, fail=0.03),
     "citation_accuracy": Tolerance(warn=0.02, fail=0.05),
     "error_rate": Tolerance(warn=0.01, fail=0.03),
-    "latency_p50_ms": Tolerance(warn=0.15, fail=0.30, relative=True),
-    "latency_p95_ms": Tolerance(warn=0.20, fail=0.40, relative=True),
-    "model_compute_p50_ms": Tolerance(warn=0.15, fail=0.30, relative=True),
+    "latency_p50_ms": Tolerance(warn=0.15, fail=0.30, relative=True, floor=10),
+    "latency_p95_ms": Tolerance(warn=0.20, fail=0.40, relative=True, floor=10),
+    "model_compute_p50_ms": Tolerance(warn=0.15, fail=0.30, relative=True, floor=10),
     "input_tokens": Tolerance(warn=0.10, fail=0.25, relative=True),
     "output_tokens": Tolerance(warn=0.10, fail=0.25, relative=True),
     "estimated_cost_usd": Tolerance(warn=0.10, fail=0.25, relative=True),
@@ -329,6 +331,7 @@ def _result(
     pairs: int,
     minimum: int,
 ) -> MetricComparison:
+    small = False
     if tolerance.relative:
         if baseline == 0:
             # Relative change from zero is undefined: no change is fine, any increase is not.
@@ -338,9 +341,13 @@ def _result(
                 worsening=0.0 if candidate == 0 else None,
                 explanation="Both are zero." if candidate == 0 else "Relative change from zero is undefined.",
             )  # fmt: skip
+        small = abs(worsening) < tolerance.floor
         worsening /= baseline
         interval = (interval[0] / baseline, interval[1] / baseline) if interval else None
     outcome, explanation = classify(worsening, interval, tolerance, pairs, minimum)
+    if small and pairs >= minimum:
+        outcome = Outcome.ACCEPTABLE
+        explanation = f"The change is smaller than {tolerance.floor:g} ms, which is treated as noise."
     return MetricComparison(
         metric=name,
         outcome=outcome,

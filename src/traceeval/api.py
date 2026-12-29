@@ -238,6 +238,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=__version__,
         summary="Trace ingestion, evaluation runs, comparisons and quality gates.",
         lifespan=lifespan,
+        openapi_url="/api/openapi.json",
+        # The bundled documentation pages load scripts from a CDN, so they are turned off.
+        docs_url=None,
+        redoc_url=None,
     )
     app.state.service = service
     # Rejecting unknown Host headers blocks DNS rebinding against the local server.
@@ -255,11 +259,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
-        if not request.url.path.startswith("/api/docs"):
-            response.headers["Content-Security-Policy"] = (
-                "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
-                " frame-ancestors 'none'"
-            )
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
+            " frame-ancestors 'none'"
+        )
         return response
 
     def authorize(request: Request) -> None:

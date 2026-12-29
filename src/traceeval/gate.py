@@ -173,6 +173,7 @@ def evaluate_gate(
                 warn=min(DEFAULT_TOLERANCES[c.metric].warn, c.value),
                 fail=c.value,
                 relative=DEFAULT_TOLERANCES[c.metric].relative,
+                floor=DEFAULT_TOLERANCES[c.metric].floor,
             )
             for c in config.criteria
             if c.type == "max_regression"

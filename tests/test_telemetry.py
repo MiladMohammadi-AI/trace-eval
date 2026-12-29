@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from itertools import pairwise
 
 import pytest
 from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
@@ -49,6 +50,21 @@ def test_retrieval_and_model_spans(spans, config, dataset):
     assert sc.INPUT_TOKENS not in model.attributes  # A fixture has no tokens, so none are claimed.
     retrieval = next(s for s in spans if s.category == "retrieval")
     assert "remote-work" in retrieval.attributes[sc.DOCUMENT_IDS]
+
+
+def test_short_spans_have_duration_and_order(spans):
+    for i in range(50):
+        with traceeval.span(f"step {i}"):
+            pass
+    assert all(s.duration_ms > 0 for s in spans)
+    assert all(a.end_ns <= b.start_ns for a, b in pairwise(spans))
+    assert abs(spans[0].start_ns - time.time_ns()) < 5e9
+
+
+def test_muted_blocks_record_nothing(spans):
+    with traceeval.instrumentation.muted(), traceeval.agent_span("warm-up"):
+        pass
+    assert spans == []
 
 
 def test_context_crosses_a_process_boundary(spans):
